@@ -1,0 +1,60 @@
+{
+  "id": "unesco-world-heritage",
+  "kind": "dataset",
+  "family": "environment",
+  "title": "UNESCO World Heritage sites",
+  "provider": "UNESCO",
+  "description": "Every inscribed cultural, natural and mixed World Heritage site, with its year and whether it is listed as in danger.",
+  "icon": "◈",
+  "maintainer": "github:ahm3nix",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "json",
+    "url": "https://data.unesco.org/api/explore/v2.1/catalog/datasets/whc001/exports/json",
+    "query": {
+      "select": "name_en,category,region,date_inscribed,danger,geo_point_2d"
+    },
+    "columns": {
+      "lat": "geo_point_2d.lat",
+      "lon": "geo_point_2d.lon"
+    },
+    "fetch": "browser-direct",
+    "cacheSeconds": 86400,
+    "maxBytes": 4194304,
+    "maxFeatures": 2000
+  },
+  "display": {
+    "color": "#d9a441",
+    "label": "name_en",
+    "fields": ["category", "date_inscribed", "danger"],
+    "rank": {
+      "field": "date_inscribed",
+      "order": "asc"
+    },
+    "colorBy": {
+      "field": "category",
+      "colors": {
+        "Cultural": "#c98500",
+        "Natural": "#008300",
+        "Mixed": "#3987e5"
+      },
+      "labels": {
+        "Cultural": "Cultural",
+        "Natural": "Natural",
+        "Mixed": "Mixed"
+      }
+    }
+  },
+  "licence": {
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "attribution": {
+    "text": "UNESCO World Heritage Centre",
+    "url": "https://data.unesco.org/explore/dataset/whc001/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

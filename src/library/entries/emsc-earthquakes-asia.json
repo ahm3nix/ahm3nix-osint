@@ -1,0 +1,50 @@
+{
+  "id": "emsc-earthquakes-asia",
+  "kind": "dataset",
+  "family": "events",
+  "title": "Earthquakes M3+, South Asia and Middle East",
+  "provider": "EMSC",
+  "description": "The latest 500 earthquakes of magnitude 3 and up from Türkiye and Arabia to India, including small ones the worldwide feeds leave out.",
+  "icon": "◎",
+  "maintainer": "github:ahm3nix",
+  "coverage": {
+    "bbox": [25, 5, 95, 45]
+  },
+  "source": {
+    "format": "geojson",
+    "url": "https://www.seismicportal.eu/fdsnws/event/1/query",
+    "query": {
+      "format": "json",
+      "limit": "500",
+      "orderby": "time",
+      "minmag": "3",
+      "minlat": "5",
+      "maxlat": "45",
+      "minlon": "25",
+      "maxlon": "95"
+    },
+    "fetch": "proxied",
+    "cacheSeconds": 900,
+    "maxBytes": 4194304,
+    "maxFeatures": 500
+  },
+  "display": {
+    "color": "#ff6b35",
+    "label": "flynn_region",
+    "fields": ["mag", "time", "depth"],
+    "rank": {
+      "field": "time",
+      "order": "desc"
+    }
+  },
+  "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "attribution": {
+    "text": "European-Mediterranean Seismological Centre (EMSC)",
+    "url": "https://www.seismicportal.eu/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-23"
+}

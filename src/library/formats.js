@@ -314,8 +314,8 @@ function jsonCandidates(payload, { records, columns } = {}) {
       geometry: {
         type: 'Point',
         coordinates: [
-          Number.parseFloat(record[lonKey]),
-          Number.parseFloat(record[latKey]),
+          Number.parseFloat(record[lonKey] ?? readPath(record, lonKey)),
+          Number.parseFloat(record[latKey] ?? readPath(record, latKey)),
         ],
       },
       properties,

@@ -21,6 +21,7 @@ import { useCockpitStore } from '../stores/cockpit.js';
 import { useRadioStore } from '../stores/radio.js';
 import BhoteKoshiPanel from './panels/BhoteKoshiPanel.vue';
 import CountryMediaPanel from './panels/CountryMediaPanel.vue';
+import NewsSearchPanel from './panels/NewsSearchPanel.vue';
 import EntityCard from './panels/EntityCard.vue';
 import ViewContext from './panels/ViewContext.vue';
 import MissionDetail from './panels/MissionDetail.vue';
@@ -1118,6 +1119,8 @@ watch(contextOpen, (open) => open || pinned.releaseNotice());
         </template>
         <div ref="contextScroller" class="cyber-panel-body ui-scroll" data-rail-scroller tabindex="-1">
         <UiSearchField v-if="searchShown" ref="searchInput" v-model="contextSearchText" class="context-search" @escape="onSearchEscape" role="search" input-class="context-search__input" :label="searchHint" :placeholder="searchHint" autocomplete="off" spellcheck="false" :clear-label="t('Clear search')" clear-class="context-search__clear" />
+        <!-- First, so the layer cards that load below cannot push it away. -->
+        <NewsSearchPanel />
         <div v-if="contextOpen" id="context-body" ref="inspectorTab" :class="{ 'context-searching': searchShown && contextSearchText.trim() }">
           <div v-if="tabIds.length > 1" class="context-pin-tabs context-pin-tabs--main" role="tablist" :aria-label="t('Context')" @keydown="onTabKey">
             <!-- Inspect holds the start of the row; the other tabs scroll

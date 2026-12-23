@@ -99,5 +99,7 @@
   ["nasa-viirs-night-lights", "2p"],
   ["nasa-modis-land-temperature", "2q"],
   ["nasa-mur-sea-surface-temperature", "2r"],
-  ["sedac-population-density", "2s"]
+  ["sedac-population-density", "2s"],
+  ["unesco-world-heritage", "2t"],
+  ["emsc-earthquakes-asia", "2u"]
 ]

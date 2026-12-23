@@ -12,6 +12,7 @@ import { countryName } from '../data/wikidataCities.js';
 import { isAirportCountryCode } from '../data/airports.js';
 import { getLocale, msg, t, tn } from '../i18n/index.js';
 import { parseCoordinateQuery } from '../search/coordinateParser.js';
+import { newsAsked } from '../search/newsSearch.js';
 import { minPlaceChars } from '../search/placeSuggestions.js';
 import { shownLayerName } from './layerNames.js';
 import { featureGuideFor } from './omnibarGuide.js';
@@ -878,6 +879,33 @@ const askRow = (text) => ({
   label: t('Ask AHM3NIX: “{query}”', { query: text }),
   hint: t('Opens chat'),
 });
+/**
+ * The rows with a news search for the line: first, and on Enter, when the
+ * line asks for news ("news Karachi"); else last. A command has none.
+ * @param {{rows: Array<object>, defaultIndex: number}} built
+ */
+export function withNews(built, typed) {
+  const text = String(typed || '').trim();
+  const asked = newsAsked(text);
+  const query = asked || text;
+  if (
+    query.length < 2 ||
+    query.length > 120 ||
+    (!asked && !built.rows.some((row) => row.kind === 'ask'))
+  )
+    return built;
+  const row = {
+    key: 'news',
+    kind: 'news',
+    icon: 'newspaper',
+    query,
+    label: t('Latest news: “{query}”', { query }),
+    hint: t('Opens in Context'),
+  };
+  return asked
+    ? { rows: [row, ...built.rows], defaultIndex: 0 }
+    : { rows: [...built.rows, row], defaultIndex: built.defaultIndex };
+}
 /** `shown`: the place as typed, for the label ("İstanbul", "iPhone store"). */
 const placeRow = (place, shown = place) => ({
   key: `place:${place}`,

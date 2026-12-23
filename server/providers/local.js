@@ -34,6 +34,7 @@ import { gnssIntegrityProxy } from './gnssIntegrity.js';
 import { ghostMapsProxy } from './ghostMaps.js';
 import { shipwrecksProxy } from './shipwrecks.js';
 import { countryMediaProxy } from './countryMedia.js';
+import { newsSearchProxy } from './newsSearch.js';
 import { droneAirspaceProxy } from './droneAirspace.js';
 import { newsProxy } from './news.js';
 import { inaturalistProxy } from './inaturalist/observations.js';
@@ -103,6 +104,7 @@ function localProviderPlugins({
     countryMediaProxy(),
     droneAirspaceProxy(),
     newsProxy(),
+    newsSearchProxy(),
     inaturalistProxy(),
     acartiaProxy(),
     layerCountsEndpoint(countReaders),

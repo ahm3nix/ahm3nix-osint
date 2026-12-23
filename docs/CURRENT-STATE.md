@@ -314,6 +314,21 @@ Clicking the card opens the Wikipedia article (else the Wikidata item), the
 wreck's own web page when EMODnet lists one, else EMODnet's portal. Voice does
 not toggle this layer yet (prompt budget, as for the airspace layer).
 
+## News search — Google News, then GDELT
+
+Type a country, city or topic in the search field and choose "Latest news", or
+type "news Karachi" and press Enter. Context's News search section
+(`NewsSearchPanel.vue`) lists up to 40 headlines, newest first, from the last
+24 hours, 7 days or 30 days, each with its publisher, time and link. A headline
+that names a city of 300,000 or more, or else a country, gets a button that moves the
+map there. The place is guessed from the words (`src/search/newsSearch.js`);
+names that are also common words or people's names are left out.
+
+The local server answers `GET /api/news-search?q=&days=1|7|30&lang=`
+(`server/providers/newsSearch.js`) with Google News in the page's language, and
+asks GDELT only when Google does not answer. Answers are kept 10 minutes; when
+both fail the panel says so and the same search waits a minute.
+
 ## Country media — YouTube, Google News and Wikidata
 
 The **Country media** layer (Events group) follows the country at the centre

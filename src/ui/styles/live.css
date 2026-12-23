@@ -1,14 +1,16 @@
 /* The LIVE section inside Context: a live stream in the platform's player. */
 
 #live-panel[hidden],
-#country-media-panel[hidden] {
+#country-media-panel[hidden],
+#news-search-panel[hidden] {
   display: none !important;
 }
 
 /* A section inside Context, laid out as the Radio section is: its +/-
    hides and shows the body, and it goes with the Context panel. */
 #live-panel,
-#country-media-panel {
+#country-media-panel,
+#news-search-panel {
   position: relative;
   width: 100%;
   min-height: 0;
@@ -17,7 +19,8 @@
   border-top: 1px solid rgba(95, 227, 174, 0.16);
 }
 .live-panel-inner,
-.country-media-panel-inner {
+.country-media-panel-inner,
+.news-search-panel-inner {
   position: relative;
   display: flex;
   min-height: 0;
@@ -30,26 +33,33 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 #live-panel .panel-header,
-#country-media-panel .panel-header {
+#country-media-panel .panel-header,
+#news-search-panel .panel-header {
   margin-bottom: 0;
 }
 #right-context-rail #global-context-panel:not(.collapsed) #live-panel,
-#right-context-rail #global-context-panel:not(.collapsed) #country-media-panel {
+#right-context-rail #global-context-panel:not(.collapsed) #country-media-panel,
+#right-context-rail #global-context-panel:not(.collapsed) #news-search-panel {
   flex: 0 0 auto;
 }
 #live-panel.collapsed .live-panel-inner > :not(.panel-header),
 #global-context-panel.collapsed #live-panel,
 #country-media-panel.collapsed .country-media-panel-inner > :not(.panel-header),
-#global-context-panel.collapsed #country-media-panel {
+#news-search-panel.collapsed .news-search-panel-inner > :not(.panel-header),
+#global-context-panel.collapsed #country-media-panel,
+#global-context-panel.collapsed #news-search-panel {
   display: none !important;
 }
 /* Country media's headline and profile links read as the panel's text. */
-#country-media-panel a {
+#country-media-panel a,
+#news-search-panel a {
   color: #8eeec8;
   text-decoration: none;
 }
 #country-media-panel a:hover,
-#country-media-panel a:focus-visible {
+#news-search-panel a:hover,
+#country-media-panel a:focus-visible,
+#news-search-panel a:focus-visible {
   text-decoration: underline;
 }
 

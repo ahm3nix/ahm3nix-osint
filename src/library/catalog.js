@@ -25,6 +25,7 @@ import dcStatewideImagery from './entries/dc-statewide-imagery.json' with { type
 import deStatewideImagery from './entries/de-statewide-imagery.json' with { type: 'json' };
 import eeMaaAmetOrtofoto from './entries/ee-maa-amet-ortofoto.json' with { type: 'json' };
 import eiaPowerPlants from './entries/eia-power-plants.json' with { type: 'json' };
+import emscEarthquakesAsia from './entries/emsc-earthquakes-asia.json' with { type: 'json' };
 import epaSuperfundSites from './entries/epa-superfund-sites.json' with { type: 'json' };
 import epaToxicReleaseFacilities from './entries/epa-toxic-release-facilities.json' with { type: 'json' };
 import epcEnglandWales from './entries/epc-england-wales.json' with { type: 'json' };
@@ -103,6 +104,7 @@ import riStatewideImagery from './entries/ri-statewide-imagery.json' with { type
 import sedacPopulationDensity from './entries/sedac-population-density.json' with { type: 'json' };
 import swisstopoSwissimage from './entries/swisstopo-swissimage.json' with { type: 'json' };
 import txStatewideImagery from './entries/tx-statewide-imagery.json' with { type: 'json' };
+import unescoWorldHeritage from './entries/unesco-world-heritage.json' with { type: 'json' };
 import unionCountyOh from './entries/union-county-oh.json' with { type: 'json' };
 import usgsEarthquakesM45Month from './entries/usgs-earthquakes-m45-month.json' with { type: 'json' };
 import usgsHydrography from './entries/usgs-hydrography.json' with { type: 'json' };
@@ -132,6 +134,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   deStatewideImagery,
   eeMaaAmetOrtofoto,
   eiaPowerPlants,
+  emscEarthquakesAsia,
   epaSuperfundSites,
   epaToxicReleaseFacilities,
   epcEnglandWales,
@@ -210,6 +213,7 @@ export const LIBRARY_MANIFESTS = Object.freeze([
   sedacPopulationDensity,
   swisstopoSwissimage,
   txStatewideImagery,
+  unescoWorldHeritage,
   unionCountyOh,
   usgsEarthquakesM45Month,
   usgsHydrography,

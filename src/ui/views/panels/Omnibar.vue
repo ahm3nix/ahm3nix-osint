@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch }
 import { storeToRefs } from 'pinia';
 import { getLocale, t, tn } from '../../../i18n/index.js';
 import { exclusiveSurfaceActive } from '../../../exclusiveSurfaces.js';
-import { airportCanLead, CALLSIGN, createOmnibar, drawAsked, escapeRegExp, readLine, VILLAGES } from '../../omnibarRows.js';
+import { airportCanLead, CALLSIGN, createOmnibar, drawAsked, escapeRegExp, readLine, VILLAGES, withNews } from '../../omnibarRows.js';
 import { RETIRED_PANEL_TARGETS } from '../../omnibarIntent.js';
 import { announcePlacePick } from '../../placePick.js';
 import { findAirportByCode, isAirportCode } from '../../../data/airports.js';
@@ -18,6 +18,7 @@ import { useDisplayStore } from '../../stores/display.js';
 import { sayWords, useEntityCardStore } from '../../stores/entityCard.js';
 import { useGlobeActionsStore } from '../../stores/globeActions.js';
 import { useLocationStore } from '../../stores/location.js';
+import { useNewsSearchStore } from '../../stores/newsSearch.js';
 import { useOmnibarStore } from '../../stores/omnibar.js';
 import UiCloseButton from '../../kit/UiCloseButton.vue';
 import { useVoiceStore } from '../../stores/voice.js';
@@ -48,6 +49,7 @@ const asPlace = (city) => {
 const placeKey = (place) => place.id || `${place.name}@${Number(place.latitude).toFixed(3)},${Number(place.longitude).toFixed(3)}`;
 const globeActions = useGlobeActionsStore();
 const locationStore = useLocationStore();
+const newsSearch = useNewsSearchStore();
 // The current city's landmarks, its lookup error and who ran the lookup, as
 // LocationControls presents them.
 const { view: locationView } = storeToRefs(locationStore);
@@ -698,7 +700,8 @@ const built = computed(() => {
     counted: text ? countQuery.value : null,
   });
 });
-const items = computed(() => built.value.rows);
+const withNewsRow = computed(() => withNews(built.value, query.value));
+const items = computed(() => withNewsRow.value.rows);
 
 // Named places under the selected item, for its strip. The spot is rounded
 // (about 10 km) so a moving aircraft asks again only once it has moved on.
@@ -783,7 +786,7 @@ function openDrawOptions() {
 }
 
 /** The row Enter picks before any is chosen with the keyboard, or -1. */
-const defaultRow = computed(() => built.value.defaultIndex);
+const defaultRow = computed(() => withNewsRow.value.defaultIndex);
 
 // While voice is on the list gives way to the waveform: it is not open, and
 // Enter runs nothing.
@@ -861,6 +864,16 @@ function togglePanel({ action, side, item }) {
       if (open && (!item || open.dataset.railItem === item)) open.click();
     }
   }
+  return true;
+}
+
+/** Open Context: its sheet on a phone, its rail panel elsewhere. */
+function openContext() {
+  const tab = globalThis.document?.body.classList.contains('mobile-shell')
+    ? globalThis.document.querySelector('#mobile-tab-bar [data-mobile-sheet="context"]')
+    : null;
+  if (!tab) return togglePanel({ action: 'open', side: 'right', item: 'global-context-panel' });
+  if (tab.getAttribute('aria-expanded') !== 'true') tab.click();
   return true;
 }
 
@@ -1078,6 +1091,10 @@ async function choose(item, { viaKey = false } = {}) {
       onMic();
     }
     else if (item.kind === 'open-draw') openDrawOptions();
+    else if (item.kind === 'news') {
+      if (!openContext()) throw new ActionFailed();
+      void newsSearch.search(item.query);
+    }
     else if (item.kind === 'guide') {
       const steps = item.guide.settings
         ? layerSettingsGuide(item.guide.settings)

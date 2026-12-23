@@ -11,7 +11,7 @@ terms were not read in full.
 | OpenSky Network | Main flights feed | Get a written licence, or use another feed |
 | TeleGeography (bundled) | Submarine cables | Delete `src/data/local_data/telegeography_submarine_cables/`, or buy a licence |
 | Bhote Koshi event pack (bundled) | Nepal scene and story | Remove the images, `src/data/bhoteKoshiFloodPath.json` and the scene, or get permission |
-| Google News RSS | Country media, cockpit news | Replace it (GDELT allows commercial use with credit) |
+| Google News RSS | News search, country media, cockpit news | Replace it (GDELT allows commercial use with credit) |
 | Open-Meteo free API | Air-quality estimates and other weather requests | Buy their commercial plan, or remove it |
 | S2 Underground GhostMaps | GhostMaps layer | Remove it, or get permission |
 | iNaturalist | Wildlife sightings and photos | Keep only records and photos whose licence allows it |

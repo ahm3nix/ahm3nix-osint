@@ -3,7 +3,7 @@
 // chosen, what may go to the place service, and the rows themselves.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createOmnibar, readLine } from './omnibarRows.js';
+import { createOmnibar, readLine, withNews } from './omnibarRows.js';
 import { normalizeLine } from './omnibarIntent.js';
 
 const LAYERS = [
@@ -1477,4 +1477,21 @@ test('a suggested place row keeps its kind and extent for framing', () => {
   assert.deepEqual(row.coords, { latitude: 53.4794892, longitude: -2.2451148 });
   assert.deepEqual(row.types, ['locality']);
   assert.deepEqual(row.extent, extent);
+});
+
+test('news is offered last for a line, and leads when the line asks for it', () => {
+  const built = { rows: [{ key: 'ask', kind: 'ask' }], defaultIndex: 0 };
+  const plain = withNews(built, 'karachi');
+  assert.deepEqual(
+    [plain.rows.map(({ kind }) => kind), plain.defaultIndex],
+    [['ask', 'news'], 0],
+  );
+  const asked = withNews(built, 'news karachi');
+  assert.deepEqual(
+    [asked.rows[0].kind, asked.rows[0].query, asked.defaultIndex],
+    ['news', 'karachi', 0],
+  );
+  const command = { rows: [{ kind: 'plan' }], defaultIndex: 0 };
+  assert.equal(withNews(command, '> flights'), command);
+  assert.equal(withNews(built, ''), built);
 });
