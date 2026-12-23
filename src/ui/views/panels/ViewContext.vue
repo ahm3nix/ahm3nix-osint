@@ -93,14 +93,15 @@ const placeScale = computed(() => viewBand.value >= 3);
 const pointWeather = computed(() => showsPointWeather(store.scopeTier, props.inlineCamera));
 
 // The city at (or nearest to) the middle of the view, from the bundled cities
-// pack: no place service is asked.
+// pack: no place service is asked. The globe view names no place, so the pack
+// waits until the view is closer.
 const place = shallowRef(null);
 let placeRequest = null;
 const placeKey = (center) => `${center.lat.toFixed(2)},${center.lon.toFixed(2)}`;
 watch(
-  view,
-  async (current) => {
-    if (!current) return;
+  [view, globeView],
+  async ([current, globe]) => {
+    if (!current || globe) return;
     const key = placeKey(current.center);
     if (key === placeRequest?.key) return;
     const request = { key };

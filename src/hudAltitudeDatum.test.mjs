@@ -105,7 +105,9 @@ test('hud.js corrects the camera height to MSL through the geoid module', () => 
 
 test('the corner ALT readout prints the MSL height, never the ellipsoidal one', () => {
   assert.equal(
-    has(/const geoidN = this\._geoidUndulationM\(latDeg, lonDeg\);/),
+    has(
+      /this\._geoidReady \|\| altM < HUD_GEOID_MAX_ALT_M\s*\? this\._geoidUndulationM\(latDeg, lonDeg\)/,
+    ),
     true,
     'the telemetry tick must look N up once and reuse it',
   );
@@ -128,7 +130,10 @@ test('the corner ALT readout prints the MSL height, never the ellipsoidal one', 
 
 test('hud.js carries zero fake Keyhole props and zero passive OpenAI summary polling', () => {
   assert.equal(has(/KH11-|OPS-41|ORB: |PASS: DESC|NIIRS|BAND: PAN/), false);
-  assert.equal(has(/summaryService|hud-summary|HUD_SUMMARY_INTERVAL_MS/), false);
+  assert.equal(
+    has(/summaryService|hud-summary|HUD_SUMMARY_INTERVAL_MS/),
+    false,
+  );
   assert.equal(has(/formatViewportScale/), true);
 });
 
@@ -244,7 +249,10 @@ test('a far world time keeps a SUN reading', () => {
     worldClock.seek(Date.UTC(2000, 0, 1) + 48_000 * 365.25 * 86_400_000);
     assert.doesNotThrow(() => hud._updateCameraData());
     assert.match(env.elements.get('hud-latlon').textContent, /N/);
-    assert.match(env.elements.get('hud-alt').textContent, /SUN: -?\d+\.\d° EL$/);
+    assert.match(
+      env.elements.get('hud-alt').textContent,
+      /SUN: -?\d+\.\d° EL$/,
+    );
   } finally {
     worldClock.goLive();
     hud?.destroy();

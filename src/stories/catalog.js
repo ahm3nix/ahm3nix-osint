@@ -1,4 +1,5 @@
 import { SCENE_RECIPES } from '../scenes/recipes.js';
+import { COUNTRY_STORIES } from '../scenes/countryStories.js';
 import { msg } from '../i18n/index.js';
 /**
  * Stories are GEV scenes, played on GEV's own globe: the scenes GEV
@@ -14,7 +15,7 @@ import { msg } from '../i18n/index.js';
  */
 
 /** What each layer a shipped scene turns on shows, and its data sources. */
-const LAYER_FACTS = {
+export const LAYER_FACTS = {
   flights: {
     label: msg('Flights'),
     about: msg(
@@ -57,6 +58,32 @@ const LAYER_FACTS = {
         'USGS',
         msg('Earthquake feed (U.S. public domain)'),
         'https://earthquake.usgs.gov/',
+      ],
+    ],
+  },
+  'ais-live-vessels': {
+    label: msg('Vessels'),
+    about: msg(
+      'Ship positions come from AISStream and need your own free key; without one the story plays with no ships.',
+    ),
+    sources: [
+      [
+        'AISStream',
+        msg('Live ship positions, with your own key'),
+        'https://aisstream.io/',
+      ],
+    ],
+  },
+  'weather-cyclones': {
+    label: msg('Cyclones'),
+    about: msg(
+      'Active storms come from the U.S. hurricane centres and the Joint Typhoon Warning Center.',
+    ),
+    sources: [
+      [
+        'NOAA NHC',
+        msg('Active storm advisories (U.S. government data)'),
+        'https://www.nhc.noaa.gov/',
       ],
     ],
   },
@@ -170,6 +197,18 @@ const SCENE_CONTEXT = {
   },
 };
 
+for (const story of COUNTRY_STORIES)
+  SCENE_CONTEXT[story.id] = {
+    description: story.description,
+    places: story.shots.map((shot) => shot.place),
+    captions: story.shots.map((shot) => shot.caption),
+    ...(story.from
+      ? { tMinMs: Date.parse(story.from), tMaxMs: Date.parse(story.to) }
+      : {}),
+    sources: story.sources,
+    note: story.background,
+  };
+
 /** A shipped scene's context, from its own entry and its layers' facts. */
 function sceneContext(recipe) {
   const own = SCENE_CONTEXT[recipe.id] ?? {};
@@ -182,12 +221,16 @@ function sceneContext(recipe) {
     description:
       own.description ?? msg('A AHM3NIX scene, played on the live globe.'),
     places: own.places ?? [],
+    captions: own.captions ?? [],
     moments: own.moments ?? [],
     // The layers' own names on the legend.
     legend: layers.map((l) => ['dot', '#6be8ff', l.label]),
     sources: [...(own.sources ?? []), ...layers.flatMap((l) => l.sources)],
     // Each part is translated on its own, as shown.
-    background: own.background ?? layers.map((l) => l.about),
+    background: own.background ?? [
+      ...(own.note ? [own.note] : []),
+      ...layers.map((l) => l.about),
+    ],
   };
 }
 
@@ -207,7 +250,7 @@ const coverOf = (camera) =>
     : { lat: 20, lon: 0, range: 1.6e7, heading: 0, pitch: -90 };
 
 /** A scene GEV ships, from its recipe. */
-function shippedStory(recipe) {
+export function shippedStory(recipe) {
   const path = recipe.cameraPath ?? [];
   const first = path[0] ?? {
     lat: 20,
@@ -224,7 +267,7 @@ function shippedStory(recipe) {
       wallMs: at,
       shot: i + 1,
       title: shot.title ?? context.places[i] ?? null,
-      caption: '',
+      caption: context.captions[i] ?? '',
     };
     at += ((shot.duration ?? 4) + (shot.hold ?? 0)) * 1000;
     return chapter;
@@ -236,7 +279,7 @@ function shippedStory(recipe) {
     sceneId: recipe.id,
     kind: 'gev',
     title: recipe.title,
-    creator: 'GEV',
+    creator: 'AHM3NIX',
     tags: Object.entries(recipe.layers ?? {})
       .filter(([, on]) => on)
       .map(([id]) => id),

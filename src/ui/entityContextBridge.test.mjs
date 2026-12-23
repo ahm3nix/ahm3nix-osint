@@ -2525,6 +2525,51 @@ test('the view snapshot carries the screen corners when all four land', (t) => {
   assert.equal(store.view.corners, null);
 });
 
+test('a high view skips exact picks only while it moves', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const pinia = createPinia();
+  const chrome = usePanelChromeStore(pinia);
+  const owner = chrome.connect({});
+  chrome.publish(owner, 'global-context-panel', { collapsed: false });
+  const viewer = { scene: {} };
+  const input = fakeInput(viewer);
+  const { port, emit, setPose } = fakeCameraPort();
+  const unbind = bindRenderer(viewer, { camera: port });
+  let picks = [];
+  const disconnect = installEntityContext({
+    viewer,
+    pinia,
+    getDataManager: () => null,
+    pickWorld: (_, x, y, options) => {
+      picks.push(Boolean(options?.approximate));
+      return { lat: y, lon: x };
+    },
+  });
+  t.after(() => {
+    disconnect();
+    chrome.detach(owner);
+    unbind();
+    input.destroy();
+  });
+  t.mock.timers.tick(0);
+  for (const [height, moving] of [
+    [2_000_000, true],
+    [2_000, false],
+  ]) {
+    setPose({ height });
+    emit('moveStart');
+    picks = [];
+    emit('changed');
+    t.mock.timers.tick(1000);
+    assert.ok(picks.length > 0);
+    assert.ok(picks.every((approximate) => approximate === moving));
+    picks = [];
+    emit('moveEnd');
+    assert.ok(picks.length > 0);
+    assert.ok(picks.every((approximate) => !approximate));
+  }
+});
+
 test('Lists and Pinned leave footprint and terrain reads to Inspect, while Omnibar still reads its centre', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const pinia = createPinia();

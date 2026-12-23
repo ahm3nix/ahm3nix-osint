@@ -1,6 +1,16 @@
 import { defineStore } from 'pinia';
 import { markRaw } from 'vue';
 
+const VOICE_KEY = 'gevStoriesVoice';
+/** On unless the person turned it off. */
+function savedVoice() {
+  try {
+    return localStorage.getItem(VOICE_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 /**
  * What the Stories view shows. The controller (src/stories/controller.js)
  * owns the globe, the players and the URL; it connects here and the view's
@@ -15,7 +25,7 @@ export const useStoriesStore = defineStore('stories', {
     query: '',
     chips: [],
     sort: 'new',
-    filters: { region: [], length: [] },
+    filters: { region: [], length: [], country: [] },
     picked: null,
     pins: [],
     feedSnap: 'split',
@@ -30,6 +40,9 @@ export const useStoriesStore = defineStore('stories', {
     },
     /** The big Play button over a story that opened paused. */
     bigPlay: false,
+    /** The voice-over: on or off, and whether a voice speaks this language. */
+    voice: savedVoice(),
+    voiceReady: false,
     camera: { lat: 0, lon: 0, altKm: 0 },
     expanded: false,
     /** Context panel shown over the map while expanded (desktop). */
@@ -55,6 +68,14 @@ export const useStoriesStore = defineStore('stories', {
     byId: (state) => (id) => state.stories.find((s) => s.id === id) ?? null,
   },
   actions: {
+    setVoice(on) {
+      this.voice = on;
+      try {
+        localStorage.setItem(VOICE_KEY, on ? '1' : '0');
+      } catch {
+        /* storage off: the choice lasts this visit */
+      }
+    },
     connect(controller, stories = []) {
       this.controller = markRaw(controller);
       this.stories = markRaw(stories);

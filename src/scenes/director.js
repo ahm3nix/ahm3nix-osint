@@ -312,6 +312,8 @@ export class SceneDirector {
       const project = normalizeProject(parseSceneDocument(raw));
       const installed = new Set(project.installedBuiltInSceneIds || []);
       let migrated = false;
+      // Scenes joining one anchor keep their shipped order behind it.
+      const added = new Map();
       for (const recipe of SCENE_RECIPES) {
         if (
           typeof recipe.installAlongsideSceneId !== 'string' ||
@@ -332,7 +334,14 @@ export class SceneDirector {
           (scene) => scene.id === recipe.id || scene.title === recipe.title,
         );
         if (!alreadyPresent) {
-          project.scenes.splice(anchorIndex + 1, 0, recipeToScene(recipe));
+          const anchorId = project.scenes[anchorIndex].id;
+          const before = added.get(anchorId) ?? 0;
+          project.scenes.splice(
+            anchorIndex + 1 + before,
+            0,
+            recipeToScene(recipe),
+          );
+          added.set(anchorId, before + 1);
         }
         installed.add(recipe.id);
         migrated = true;

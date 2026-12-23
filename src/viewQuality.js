@@ -43,6 +43,9 @@ export function createViewQuality({ quality, store, storage }) {
       : (browser.deviceMemory ?? Infinity) > 8
         ? 'high'
         : 'light';
+  // On a computer with little memory, and so integrated graphics, multisampling
+  // costs about a third of Balanced's frame rate.
+  const smallComputer = auto === 'light';
   const dpr = browser?.devicePixelRatio ?? globalThis.devicePixelRatio;
   const nativeDpr = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
   const knobs = probe?.knobs ?? quality?.knobs?.();
@@ -52,6 +55,7 @@ export function createViewQuality({ quality, store, storage }) {
     const resolved = preset === 'auto' ? auto : preset;
     const { dprCap, ...details } = PRESETS[resolved];
     const patch = { pixelRatio: Math.min(nativeDpr, dprCap), ...details };
+    if (smallComputer && resolved === 'balanced') patch.msaa = 0;
     if (knobs) {
       for (const key of Object.keys(patch)) {
         const knob = knobs.find((item) => item.key === key);

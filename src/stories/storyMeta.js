@@ -1,4 +1,5 @@
-import { msg, t, translateKnown } from '../i18n/index.js';
+import { getLocale, msg, t, translateKnown } from '../i18n/index.js';
+import { COUNTRY_STORIES } from '../scenes/countryStories.js';
 import { STORY_TAGS } from '../scenes/storyTags.js';
 
 /**
@@ -22,6 +23,7 @@ export const META = {
   'gev:bhote-koshi-nepal-scene': {
     topics: ['Floods'],
     region: 'South Asia',
+    countries: ['NP'],
     place: 'Nepal Bhote Koshi river',
   },
   'gev:flights-radar': {
@@ -51,6 +53,46 @@ export const META = {
   },
 };
 
+for (const story of COUNTRY_STORIES)
+  META[`gev:${story.id}`] = {
+    topics: story.topics,
+    region: story.region,
+    countries: story.countries,
+    place: story.search,
+  };
+
+/** A country's name in the page's language, from its ISO code. */
+export function countryName(code) {
+  try {
+    return (
+      new Intl.DisplayNames([getLocale(), 'en'], { type: 'region' }).of(code) ||
+      code
+    );
+  } catch {
+    return code;
+  }
+}
+
+/** The countries the stories are about, by name. */
+export function countriesOf(stories) {
+  return [...new Set(stories.flatMap((s) => metaFor(s).countries))].sort(
+    (a, b) => countryName(a).localeCompare(countryName(b), getLocale()),
+  );
+}
+
+/** How far a story is from `place`, in degrees; one with no country is last. */
+export function storyDistance(s, place) {
+  if (!place || !metaFor(s).countries.length) return Infinity;
+  const at = s.area ?? s.cover;
+  const rad = Math.PI / 180;
+  const cos =
+    Math.sin(at.lat * rad) * Math.sin(place.lat * rad) +
+    Math.cos(at.lat * rad) *
+      Math.cos(place.lat * rad) *
+      Math.cos((at.lon - place.lon) * rad);
+  return Math.acos(Math.max(-1, Math.min(1, cos))) / rad;
+}
+
 export const FILTERS = [
   [
     'region',
@@ -79,7 +121,10 @@ export const FILTERS = [
  * then the shipped META.
  */
 export function metaFor(s) {
-  const m = META[s.id] ?? { topics: [], region: 'Global', place: '' };
+  const m = {
+    countries: [],
+    ...(META[s.id] ?? { topics: [], region: 'Global', place: '' }),
+  };
   const topics = [...new Set([...(s.topics ?? []), ...m.topics])];
   return { ...m, topics };
 }
@@ -118,12 +163,24 @@ export const storyText = (text) => (text ? translateKnown(text) : '');
  * the director already in it.
  */
 export function chapterTitle(story, c) {
-  return c.title ?? t('Shot {n}', { n: c.shot });
+  return c.title ? storyText(c.title) : t('Shot {n}', { n: c.shot });
 }
 
-/** The story's time window as the feed shows it. */
-export function windowText() {
-  return t('AHM3NIX scene');
+/** When a story takes place: its dates, or that it shows live data. */
+export function windowText(s) {
+  if (s?.tMinMs != null) {
+    const days = (s.tMaxMs - s.tMinMs) / 86400000;
+    const format = new Intl.DateTimeFormat(getLocale(), {
+      ...(days <= 7 ? { day: 'numeric' } : {}),
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+    return days <= 1
+      ? format.format(s.tMinMs)
+      : format.formatRange(s.tMinMs, s.tMaxMs);
+  }
+  return s?.mine ? t('AHM3NIX scene') : t('Live');
 }
 
 /** Stamp for a chapter or key moment: its place on the scene's clock. */

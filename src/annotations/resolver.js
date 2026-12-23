@@ -2365,8 +2365,10 @@ export function createAnnotationResolver({
    * project-to-screen used by the renderers. This is the "point at the pixel"
    * fallback: the agent indicates a spot in the viewport screenshot when it can't
    * name the place, and we anchor the mark to the actual world point under it.
+   * `approximate` answers from the ellipsoid, without the depth pick: that one
+   * waits for the GPU to finish its frame, a visible hitch while the view moves.
    */
-  function pickWorldFromScreen(viewer, nx, ny) {
+  function pickWorldFromScreen(viewer, nx, ny, { approximate = false } = {}) {
     const query = viewer ? findQuery(viewer) : null;
     // The renderer's canvas; a viewer with no renderer bound, its own.
     const canvas = canvasOf(viewer);
@@ -2389,7 +2391,7 @@ export function createAnnotationResolver({
       }
     };
     // The depth pick answers null where the renderer has no depth support.
-    let cart = attempt(() => query.pickPosition(px, py));
+    let cart = approximate ? null : attempt(() => query.pickPosition(px, py));
     if (!isPickedWorldPosition(cart))
       cart = attempt(() => query.pickEllipsoid(px, py));
     if (!isPickedWorldPosition(cart))

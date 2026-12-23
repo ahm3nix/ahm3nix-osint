@@ -24,6 +24,7 @@ import StoryTimeline from './StoryTimeline.vue';
 import StoryContext from './StoryContext.vue';
 import StoryRail from './StoryRail.vue';
 import UiButton from '../../kit/UiButton.vue';
+import { useNarration } from './useNarration.js';
 
 /**
  * One story (prototype `.scr-story`): a GEV scene playing on GEV's Cesium
@@ -47,6 +48,7 @@ const titleOf = (s) => storyText(s.title);
 const title = computed(() => titleOf(props.story));
 const k = computed(() => chapterAt(props.story, playback.value.wallMs));
 const chapter = computed(() => props.story.chapters[k.value]);
+useNarration({ story: () => props.story, chapter: k, store });
 const chTitle = (c) => chapterTitle(props.story, c);
 const clock = computed(() => clockText(props.story, k.value));
 const layers = computed(() => layersFor(props.story));
@@ -169,9 +171,13 @@ let cardTimer = 0;
 function cardPeek() {
   clearTimeout(cardTimer);
   setCardMin(false);
-  cardTimer = setTimeout(() => {
-    if (!cardHover) setCardMin(true);
-  }, 5000);
+  cardTimer = setTimeout(
+    () => {
+      if (!cardHover) setCardMin(true);
+      // A caption stays up long enough to read.
+    },
+    chapter.value?.caption ? 10000 : 5000,
+  );
 }
 // The card stays open while the pointer is on it, then folds a moment later.
 let cardHover = false;
@@ -402,7 +408,7 @@ watch([k, page], () => nextTick(sizeCard));
                 aria-roledescription="slide"
                 :aria-label="t('Chapter')"
                 :aria-hidden="page !== 0"
-                aria-live="polite"
+                :aria-live="store.voice && store.voiceReady ? 'off' : 'polite'"
               >
                 <div class="k">{{
                   t('CHAPTER {n} / {total}', {

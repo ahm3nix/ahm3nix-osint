@@ -13,13 +13,17 @@ import { useStoriesStore } from '../../stores/stories.js';
 import {
   FILTERS,
   clamp,
+  countriesOf,
+  countryName,
   fmtDur,
   layersFor,
   metaFor,
+  storyDistance,
   topicsOf,
   storyText,
   windowText,
 } from '../../../stories/storyMeta.js';
+import StoryFlag from './StoryFlag.vue';
 import StoriesHeader from './StoriesHeader.vue';
 import UiButton from '../../kit/UiButton.vue';
 import UiCheckbox from '../../kit/UiCheckbox.vue';
@@ -49,7 +53,8 @@ function searchText(s) {
     titleOf(s),
     s.creator,
     windowText(s),
-    m.region,
+    t(m.region),
+    ...m.countries.map(countryName),
     m.place,
     ...m.topics,
     ...layerNames(s),
@@ -57,6 +62,18 @@ function searchText(s) {
     .join(' ')
     .toLowerCase();
 }
+
+// The place "Near this view" measures from, read as it is chosen: Explore's
+// own flights do not reorder the list.
+const viewPlace = ref(null);
+watch(
+  sort,
+  (by) => {
+    if (by === 'near')
+      viewPlace.value = store.controller?.viewPlace?.() ?? null;
+  },
+  { immediate: true },
+);
 
 const shown = computed(() => {
   const words = query.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -67,6 +84,8 @@ const shown = computed(() => {
     if (words.some((w) => !txt.includes(w))) return false;
     if (chips.value.length && !chips.value.some((c) => m.topics.includes(c)))
       return false;
+    if (f.country?.length && !m.countries.some((c) => f.country.includes(c)))
+      return false;
     if (f.region?.length && !f.region.includes(m.region)) return false;
     if (
       f.length?.length &&
@@ -76,7 +95,12 @@ const shown = computed(() => {
     return true;
   });
   const end = (s) => s.tMaxMs ?? 0;
+  const near = viewPlace.value;
   const by = {
+    near: (a, b) => {
+      const [x, y] = [storyDistance(a, near), storyDistance(b, near)];
+      return x === y ? 0 : x - y;
+    },
     new: (a, b) => end(b) - end(a),
     long: (a, b) => b.durationMs - a.durationMs,
     az: (a, b) => titleOf(a).localeCompare(titleOf(b)),
@@ -102,6 +126,17 @@ const filterGroups = computed(() =>
     return [key, label, opts.filter(([value]) => regions.has(value))];
   }).filter(([, , opts]) => opts.length > 1),
 );
+const countries = computed(() => countriesOf(all.value));
+function toggleCountry(code) {
+  const on = filters.value.country ?? [];
+  toggleFilter('country', code, !on.includes(code));
+}
+/** Where a story is: its country, or its region when it has several. */
+function whereText(s) {
+  if (s.mine) return s.creator;
+  const m = metaFor(s);
+  return m.countries.length === 1 ? countryName(m.countries[0]) : t(m.region);
+}
 function toggleChip(c) {
   if (!c) chips.value = [];
   else if (chips.value.includes(c))
@@ -123,7 +158,7 @@ function toggleFilter(key, value, on) {
   };
 }
 function clearFilters() {
-  filters.value = { region: [], length: [] };
+  filters.value = { region: [], length: [], country: [] };
 }
 function resetAll() {
   clearFilters();
@@ -449,6 +484,7 @@ defineExpose({
               <label class="sr" for="exSort">{{ t('Sort stories') }}</label>
               <UiSelect id="exSort" v-model="sort" class="fh-sort">
                 <option value="new">{{ t('Newest') }}</option>
+                <option value="near">{{ t('Near this view') }}</option>
                 <option value="long">{{ t('Longest') }}</option>
                 <option value="az">{{ t('A–Z') }}</option>
               </UiSelect>
@@ -550,6 +586,23 @@ defineExpose({
                 >
               </div>
             </div>
+            <div v-if="countries.length > 1" class="fh-row">
+              <div
+                id="exCountries"
+                class="fh-chips"
+                role="group"
+                :aria-label="t('Countries')"
+              >
+                <UiButton
+                  v-for="c in countries"
+                  :key="c"
+                  class="chip"
+                  :pressed="Boolean(filters.country?.includes(c))"
+                  @click="toggleCountry(c)"
+                  ><StoryFlag :code="c" />{{ countryName(c) }}</UiButton
+                >
+              </div>
+            </div>
             <div
               v-if="filterOpen"
               id="exFilter"
@@ -633,7 +686,13 @@ defineExpose({
                 </UiButton>
               </span>
               <span class="c-title">{{ titleOf(s) }}</span>
-              <span class="c-meta">{{ s.creator }} · {{ windowText(s) }}</span>
+              <span class="c-meta"
+                ><StoryFlag
+                  v-for="c in metaFor(s).countries"
+                  :key="c"
+                  :code="c"
+                />{{ whereText(s) }} · {{ windowText(s) }}</span
+              >
               <span class="c-layers"
                 ><span v-for="l in layerNames(s)" :key="l">{{ l }}</span></span
               >
@@ -734,7 +793,11 @@ defineExpose({
           <span class="k"><i></i>{{ t('PREVIEW') }}</span>
           <h2>{{ titleOf(pickedStory) }}</h2>
           <span class="c-meta"
-            >{{ pickedStory.creator }} · {{ windowText(pickedStory) }}</span
+            ><StoryFlag
+              v-for="c in metaFor(pickedStory).countries"
+              :key="c"
+              :code="c"
+            />{{ whereText(pickedStory) }} · {{ windowText(pickedStory) }}</span
           >
           <span class="c-layers"
             ><span v-for="l in layerNames(pickedStory)" :key="l">{{

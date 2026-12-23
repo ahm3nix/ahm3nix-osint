@@ -151,3 +151,17 @@ test('missing or wholly unsupported quality is disabled without overwriting a sa
     assert.equal(storage.getItem(key), 'high');
   }
 });
+
+test('Balanced drops multisampling on a computer with little memory', () => {
+  for (const [deviceMemory, msaa] of [
+    [8, 0],
+    [16, 2],
+  ]) {
+    const { applied, view } = fixture(
+      { ...desktop, deviceMemory },
+      memoryStorage({ [key]: 'balanced' }),
+    );
+    assert.deepEqual(applied.at(-1), { ...patches.balanced, msaa });
+    view.destroy();
+  }
+});

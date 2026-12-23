@@ -100,6 +100,11 @@ const MILITARY_STYLES = new Set(['retro', 'surveillance', 'thermal']);
  * the 4 Hz telemetry tick off the EGM96 grid without a visible step.
  */
 const HUD_GEOID_CELL_DEG = 0.01;
+/**
+ * The grid (1.8 MB) loads once the camera first comes below this height; from
+ * higher up its correction, about 100 m at most, does not show.
+ */
+const HUD_GEOID_MAX_ALT_M = 100_000;
 
 /**
  * Cell size (degrees) for the offline bundled city cache (~5.5 km) so
@@ -655,7 +660,10 @@ export class IntelHUD {
     // sits under the ellipsoid: a cockpit parked on the SFO deck (N ≈ -32 m)
     // showed "ALT: -15m", and JFK "ALT: -18m". Subtracting N restores the
     // number a viewer expects without touching the camera or any render path.
-    const geoidN = this._geoidUndulationM(latDeg, lonDeg);
+    const geoidN =
+      this._geoidReady || altM < HUD_GEOID_MAX_ALT_M
+        ? this._geoidUndulationM(latDeg, lonDeg)
+        : null;
     const altMslM = ellipsoidalToMslDisplayM(altM, geoidN);
     const sunEl = this._estimateSunElevation(latDeg, lonDeg);
     const sunTag = (Number(sunEl.toFixed(1)) + 0).toFixed(1);

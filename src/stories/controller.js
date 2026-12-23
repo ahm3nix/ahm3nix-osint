@@ -307,7 +307,9 @@ export function createStoriesController({
   function saveView() {
     const pose = camera()?.pose();
     const world = clock.getState();
+    viewTaken = false;
     saved = {
+      place: pose ? { lat: pose.lat, lon: pose.lon } : null,
       position: pose ? { ...pose.position } : null,
       heading: pose?.heading ?? 0,
       pitch: pose?.pitch ?? -Math.PI / 2,
@@ -488,6 +490,8 @@ export function createStoriesController({
   const TOUR_FLIGHT_S = 2.5;
   const TOUR_DWELL_MS = 6000;
   let tourTimer = 0;
+  // Whether the person moved Explore's globe themselves since it opened.
+  let viewTaken = false;
   // A press on the globe is under way (a drag): nothing restarts the tour.
   let pressing = false;
   let tourUntil = 0;
@@ -527,7 +531,9 @@ export function createStoriesController({
   // wheel turn starts the wait again.
   const onExploreInput = (e) => {
     pressing = e?.type === 'pointerdown';
-    if (store.mode !== 'explore' || store.picked) return;
+    if (store.mode !== 'explore') return;
+    if (pressing || e?.type === 'wheel') viewTaken = true;
+    if (store.picked) return;
     if (pressing) stopTour();
     else armTour(TOUR_DWELL_MS);
   };
@@ -705,7 +711,8 @@ export function createStoriesController({
       // title of the person's own stays.
       title:
         (untitled(shot.title, i) && story.places?.[i]) || shot.title || null,
-      caption: '',
+      // The caption belongs to the shot as shipped, so an added shot has none.
+      caption: (untitled(shot.title, i) && story.captions?.[i]) || '',
     }));
     const last = shots.at(-1);
     story.durationMs = Math.round((last.startSec + last.durationSec) * 1000);
@@ -1036,6 +1043,16 @@ export function createStoriesController({
         else leaveHistory(afterLanding, keepCamera || navigated);
       };
       return directorSettled(director).then(finish);
+    },
+    /**
+     * The place the person is looking at: where they moved Explore's globe,
+     * else the view they opened Stories from (Explore flies on by itself).
+     */
+    viewPlace() {
+      const pose = viewTaken ? camera()?.pose() : saved?.place;
+      return Number.isFinite(pose?.lat) && Number.isFinite(pose?.lon)
+        ? { lat: pose.lat, lon: pose.lon }
+        : null;
     },
     pick(id) {
       if (store.picked === id) return;

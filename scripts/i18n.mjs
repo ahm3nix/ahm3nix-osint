@@ -123,6 +123,23 @@ export function extractMessages() {
     }
   }
 
+  // The country stories are data (src/scenes/countryStories.js).
+  const storyFile = 'src/scenes/countryStories.json';
+  const storyPath = path.join(ROOT, storyFile);
+  for (const story of existsSync(storyPath)
+    ? JSON.parse(readFileSync(storyPath, 'utf8'))
+    : []) {
+    const where = `${storyFile} ${story.id}`;
+    for (const text of [
+      story.title,
+      story.description,
+      story.background,
+      ...story.sources.map(([, about]) => about),
+      ...story.shots.flatMap(({ place, caption }) => [place, caption]),
+    ])
+      add(text, where);
+  }
+
   const markup = markupFiles();
   const TAG = /<([a-zA-Z][\w-]*)(\s[^>]*?)\/?>([^<]*)/gs;
   for (const file of markup) {

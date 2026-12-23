@@ -4,6 +4,7 @@
  */
 
 import { expandNepalEvidencePack } from './nepalEvidencePack.js';
+import { COUNTRY_STORY_RECIPES } from './countryStories.js';
 import { msg, t } from '../i18n/index.js';
 
 const BHOTE_KOSHI_NEPAL_BASE_RECIPE = Object.freeze({
@@ -995,7 +996,11 @@ const PUBLIC_SCENE_RECIPES = [
 
 /** Build the recipe list without mutating stored user-authored projects. */
 function createSceneRecipes({ localDemoRecipes = EVENT_RECIPES } = {}) {
-  return [...localDemoRecipes, ...PUBLIC_SCENE_RECIPES];
+  return [
+    ...localDemoRecipes,
+    ...PUBLIC_SCENE_RECIPES,
+    ...COUNTRY_STORY_RECIPES,
+  ];
 }
 
 export const SCENE_RECIPES = createSceneRecipes();

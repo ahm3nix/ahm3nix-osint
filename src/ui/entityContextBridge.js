@@ -124,6 +124,9 @@ const FOLLOWABLE = new Set([
   'ais-live-vessels',
 ]);
 
+/** Above this height a moving view is described without GPU picks. */
+const APPROXIMATE_PICK_HEIGHT_M = 50_000;
+
 /**
  * Connects the Context panel's entity card to the globe: a click on anything a
  * layer can identify opens its card, and the card's actions fly to it, follow
@@ -133,7 +136,7 @@ const FOLLOWABLE = new Set([
  * @param {object} options.viewer Cesium viewer.
  * @param {() => object} options.getDataManager Layer lifecycle.
  * @param {object} options.pinia
- * @param {(viewer: object, x: number, y: number) => ({lat: number, lon: number}|null)} [options.pickWorld]
+ * @param {(viewer: object, x: number, y: number, options?: {approximate?: boolean}) => ({lat: number, lon: number}|null)} [options.pickWorld]
  *   The ground under a normalized screen point; the view's centre falls back
  *   to the point under the camera without it.
  * @param {(lat: number, lon: number, options?: {signal?: AbortSignal}) => Promise<object>} [options.regionalBrief]
@@ -1183,14 +1186,14 @@ export function installEntityContext({
     }
     return null;
   }
-  function readScreenCorners() {
+  function readScreenCorners(options) {
     const corners = [
       [0, 0],
       [0, 1],
       [1, 1],
       [1, 0],
     ].map(([x, y]) => {
-      const hit = pickWorld?.(viewer, x, y);
+      const hit = pickWorld?.(viewer, x, y, options);
       return hit ? { lat: hit.lat, lon: hit.lon } : null;
     });
     // A hit lower on a side keeps its plane. The horizon supplies the top edge.
@@ -1201,7 +1204,7 @@ export function installEntityContext({
       ]) {
         if (corners[i]) continue;
         for (const y of [0.25, 0.5, 0.75]) {
-          const hit = pickWorld?.(viewer, x, y);
+          const hit = pickWorld?.(viewer, x, y, options);
           if (!hit) continue;
           corners[i] = { lat: hit.lat, lon: hit.lon, edge: true };
           break;
@@ -1246,7 +1249,12 @@ export function installEntityContext({
     const pose = port.pose();
     // An invalid pose keeps the previous snapshot and leaves the motion fence set.
     if (![pose.lat, pose.lon, pose.height].every(Number.isFinite)) return;
-    const middle = pickWorld?.(viewer, 0.5, 0.5);
+    // High up and still moving, terrain does not show in these points; the
+    // read once the camera settles is exact.
+    const options = {
+      approximate: !settled && pose.height > APPROXIMATE_PICK_HEIGHT_M,
+    };
+    const middle = pickWorld?.(viewer, 0.5, 0.5, options);
     const center = middle
       ? { lat: middle.lat, lon: middle.lon }
       : { lat: pose.lat, lon: pose.lon };
@@ -1264,7 +1272,7 @@ export function installEntityContext({
         center,
         rect,
         groundFootprint: footprint != null || middle != null,
-        corners: inspect ? readScreenCorners() : null,
+        corners: inspect ? readScreenCorners(options) : null,
         heightM: pose.height,
         groundM: readGround(settled),
         // Horizon tests use the camera position even when the view is tilted.

@@ -1,3 +1,4 @@
+import { COUNTRY_STORIES } from './countryStories.js';
 import { bindFakeCesiumCamera } from '../testSupport/fakeCameraPort.mjs';
 import { rendererOf } from '../render/rendererOf.js';
 import { readShellSource } from '../testSupport/readShellSource.mjs';
@@ -899,7 +900,10 @@ test('an existing public default project gains Nepal without replacing authored 
       original.map(({ id, camera }) => ({ id, camera })));
     assert.equal(director._project.scenes[1].title, 'Nepal Flood Incident');
     assert.equal(director._project.scenes[1].shots.length, 25);
-    assert.deepEqual(director._project.installedBuiltInSceneIds, ['bhote-koshi-nepal-scene']);
+    // The country stories follow it, in their shipped order.
+    const stories = COUNTRY_STORIES.map(({ id }) => id);
+    assert.deepEqual(director._project.scenes.slice(2, 2 + stories.length).map(({ id }) => id), stories);
+    assert.deepEqual(director._project.installedBuiltInSceneIds, ['bhote-koshi-nepal-scene', ...stories]);
   } finally { restore(); }
 });
 

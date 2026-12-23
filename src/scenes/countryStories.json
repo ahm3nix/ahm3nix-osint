@@ -1,0 +1,282 @@
+[
+  {
+    "id": "pakistan-floods-2022",
+    "title": "Pakistan Floods 2022",
+    "description": "The 2022 monsoon floods, followed from the northern valleys down the Indus to Sindh.",
+    "region": "South Asia",
+    "countries": ["PK"],
+    "topics": ["Floods", "Climate"],
+    "from": "2022-06-15",
+    "to": "2022-10-31",
+    "search": "Indus Sindh Swat Manchar",
+    "layers": [],
+    "background": "The map shows ordinary satellite imagery, not the flood water of 2022.",
+    "sources": [
+      [
+        "ReliefWeb / IFRC",
+        "Pakistan monsoon floods, final report",
+        "https://reliefweb.int/report/pakistan/pakistan-monsoon-floods-final-report-mdrpk023"
+      ],
+      [
+        "UN OCHA",
+        "Pakistan floods, situation report of 9 September 2022",
+        "https://reliefweb.int/report/pakistan/pakistan-2022-monsoon-floods-situation-report-no-5-9-september-2022"
+      ]
+    ],
+    "shots": [
+      {
+        "lat": 30,
+        "lon": 69.5,
+        "alt": 2600000,
+        "place": "Pakistan",
+        "caption": "The 2022 monsoon floods affected more than 33 million people and killed over 1,700."
+      },
+      {
+        "lat": 35.1,
+        "lon": 72.5,
+        "alt": 90000,
+        "pitch": -50,
+        "place": "Swat valley",
+        "caption": "In late August 2022, flash floods tore through the Swat valley."
+      },
+      {
+        "lat": 26.42,
+        "lon": 67.66,
+        "alt": 70000,
+        "pitch": -60,
+        "place": "Lake Manchar",
+        "caption": "Lake Manchar filled to the brim. In September its banks were cut to protect nearby towns."
+      },
+      {
+        "lat": 26.2,
+        "lon": 68.4,
+        "alt": 520000,
+        "pitch": -75,
+        "place": "Sindh",
+        "caption": "In Sindh, 23 districts were declared calamity-hit."
+      }
+    ]
+  },
+  {
+    "id": "karachi-port",
+    "title": "Karachi: Pakistan’s Sea Gate",
+    "description": "Pakistan’s main ports, from the approach over the Arabian Sea to Gwadar.",
+    "region": "South Asia",
+    "countries": ["PK"],
+    "topics": ["Maritime", "Infrastructure"],
+    "search": "Karachi Port Qasim Gwadar Arabian Sea ships",
+    "layers": ["ais-live-vessels"],
+    "sources": [
+      [
+        "Arab News",
+        "Karachi Port cargo record, year to June 2025",
+        "https://www.arabnews.pk/pakistan/pakistans-biggest-port-hits-record-54-million-tons-in-fy25-boosting-trade-prospects-2606658"
+      ],
+      [
+        "INP WealthPK",
+        "Cargo handled at Karachi Port and Port Qasim",
+        "https://inp.net.pk/news-detail/inp-wealthpk/pakistans-major-ports-operate-at-half-capacity-despite-handling-most-of-national-trade"
+      ]
+    ],
+    "shots": [
+      {
+        "lat": 24.3,
+        "lon": 66.7,
+        "alt": 700000,
+        "pitch": -80,
+        "place": "The Arabian Sea",
+        "caption": "Most of Pakistan’s sea trade arrives here, at two ports beside Karachi."
+      },
+      {
+        "lat": 24.815,
+        "lon": 66.975,
+        "alt": 9000,
+        "pitch": -55,
+        "place": "Karachi Port",
+        "caption": "Karachi Port handled a record 54 million tonnes of cargo in the year to June 2025."
+      },
+      {
+        "lat": 24.765,
+        "lon": 67.335,
+        "alt": 12000,
+        "pitch": -55,
+        "place": "Port Qasim",
+        "caption": "Port Qasim, to the east, handled about 45 million tonnes."
+      },
+      {
+        "lat": 25.11,
+        "lon": 62.33,
+        "alt": 22000,
+        "pitch": -50,
+        "place": "Gwadar",
+        "caption": "Gwadar is a deep-sea port in the west, near the sea routes to the Gulf."
+      }
+    ]
+  },
+  {
+    "id": "hajj-journey",
+    "title": "Hajj: The Journey to Makkah",
+    "description": "The way of the pilgrims: Jeddah airport, Makkah, Arafat and Madinah.",
+    "region": "Middle East",
+    "countries": ["SA"],
+    "topics": ["Flights"],
+    "search": "Mecca Makkah Medina Madinah Jeddah Arafat pilgrims",
+    "layers": ["flights"],
+    "sources": [
+      [
+        "GASTAT",
+        "Hajj statistics 2026 (1447 AH)",
+        "https://www.stats.gov.sa/documents/d/guest/hajj-report-1447h-en"
+      ]
+    ],
+    "shots": [
+      {
+        "lat": 23.5,
+        "lon": 43,
+        "alt": 2600000,
+        "place": "Saudi Arabia",
+        "caption": "In 2026, 1,707,301 pilgrims performed Hajj."
+      },
+      {
+        "lat": 21.68,
+        "lon": 39.16,
+        "alt": 14000,
+        "pitch": -55,
+        "place": "Jeddah airport",
+        "caption": "Nearly 1.49 million came from abroad by air. Jeddah is the main airport for Makkah."
+      },
+      {
+        "lat": 21.4225,
+        "lon": 39.8262,
+        "alt": 2200,
+        "pitch": -55,
+        "place": "Makkah",
+        "caption": "The Grand Mosque in Makkah surrounds the Kaaba."
+      },
+      {
+        "lat": 21.355,
+        "lon": 39.984,
+        "alt": 9000,
+        "pitch": -55,
+        "place": "Arafat",
+        "caption": "Pilgrims gather on the plain of Arafat on the ninth day of Dhu al-Hijjah."
+      },
+      {
+        "lat": 24.4672,
+        "lon": 39.6112,
+        "alt": 2600,
+        "pitch": -55,
+        "place": "Madinah",
+        "caption": "Many pilgrims also visit the Prophet’s Mosque in Madinah."
+      }
+    ]
+  },
+  {
+    "id": "strait-of-hormuz",
+    "title": "Strait of Hormuz: The Oil Gate",
+    "description": "The narrow sea passage that much of the world’s oil goes through.",
+    "region": "Middle East",
+    "countries": ["OM", "IR", "AE"],
+    "topics": ["Maritime"],
+    "search": "Gulf Dubai Jebel Ali Fujairah oil tankers ships",
+    "layers": ["ais-live-vessels"],
+    "sources": [
+      [
+        "U.S. EIA",
+        "Strait of Hormuz oil flows, 2024 and early 2025",
+        "https://www.eia.gov/todayinenergy/detail.php?id=65504"
+      ],
+      [
+        "U.S. EIA",
+        "Oil flows in 2026",
+        "https://www.eia.gov/todayinenergy/detail.php?id=68485"
+      ]
+    ],
+    "shots": [
+      {
+        "lat": 26.5,
+        "lon": 53,
+        "alt": 1500000,
+        "pitch": -85,
+        "place": "The Gulf",
+        "caption": "In 2024, about a fifth of the oil the world uses passed through the Strait of Hormuz."
+      },
+      {
+        "lat": 26.5,
+        "lon": 56.45,
+        "alt": 150000,
+        "pitch": -60,
+        "place": "Strait of Hormuz",
+        "caption": "Flows fell sharply in 2026: 4.9 million barrels a day in the second quarter, down from 21.6 in late 2025."
+      },
+      {
+        "lat": 25.01,
+        "lon": 55.05,
+        "alt": 14000,
+        "pitch": -55,
+        "place": "Jebel Ali, Dubai",
+        "caption": "Jebel Ali in Dubai is one of the region’s largest ports."
+      },
+      {
+        "lat": 25.19,
+        "lon": 56.37,
+        "alt": 20000,
+        "pitch": -50,
+        "place": "Fujairah",
+        "caption": "Fujairah lies outside the strait, so ships can load there without passing through it."
+      }
+    ]
+  },
+  {
+    "id": "hurricane-helene",
+    "title": "Hurricane Helene and the Gulf Coast",
+    "description": "Where Hurricane Helene struck the United States in 2024, with any storms active now.",
+    "region": "North America",
+    "countries": ["US"],
+    "topics": ["Storms", "Floods"],
+    "from": "2024-09-26",
+    "to": "2024-09-27",
+    "search": "Florida Big Bend Asheville North Carolina Gulf Atlantic hurricane",
+    "layers": ["weather-cyclones"],
+    "sources": [
+      [
+        "NOAA National Hurricane Center",
+        "Tropical cyclone report: Hurricane Helene",
+        "https://www.nhc.noaa.gov/data/tcr/AL092024_Helene.pdf"
+      ]
+    ],
+    "shots": [
+      {
+        "lat": 26,
+        "lon": -86,
+        "alt": 2600000,
+        "place": "The US Gulf Coast",
+        "caption": "The Atlantic hurricane season runs from 1 June to 30 November."
+      },
+      {
+        "lat": 30,
+        "lon": -83.8,
+        "alt": 160000,
+        "pitch": -60,
+        "place": "Big Bend, Florida",
+        "caption": "Helene came ashore here on 26 September 2024 as a Category 4 hurricane, with winds of 140 mph (225 km/h)."
+      },
+      {
+        "lat": 35.58,
+        "lon": -82.55,
+        "alt": 26000,
+        "pitch": -50,
+        "place": "Asheville, North Carolina",
+        "caption": "Its rain brought catastrophic flooding to Asheville and western North Carolina."
+      },
+      {
+        "lat": 25,
+        "lon": -60,
+        "alt": 6000000,
+        "pitch": -88,
+        "place": "The Atlantic",
+        "caption": "Any storm active now shows on the map."
+      }
+    ]
+  }
+]

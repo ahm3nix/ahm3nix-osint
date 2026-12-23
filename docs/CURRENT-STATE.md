@@ -794,6 +794,31 @@ and optionally `storyTime` in milliseconds, opening paused at that time.
 GEV's share link keeps
 `history.state` when it rewrites the hash, so Stories' entries survive.
 
+Country stories are data: `src/scenes/countryStories.json` holds each one's
+title, countries, topics, layers, sources, dates and shots (a camera, a place
+and a caption), and `src/scenes/countryStories.js` makes them scene recipes,
+so a new story needs no code (`npm run i18n` then asks for its translations).
+Explore has a chip per country, shows flag, country, and dates or Live on
+each card, and can sort by "Near this view": the place the person moved
+Explore's globe to, else the view they opened Stories from. Stories about no
+one country come last in that order. Vessel stories need the person's own
+AISStream key to show ships.
+
+The voice-over (`src/stories/narrator.js`, `useNarration.js`) reads each
+chapter's caption as it plays, with the browser's own voices (Web Speech API)
+in the page's language; without a caption it reads the story's description,
+then place names. The Voice button turns it off, and the browser remembers. It
+prefers a voice on the device; some browsers' other voices send the text to
+their maker, so a person's own scenes are read by device voices only. A
+device with no voice for the language says so when the button is pressed.
+
+The start-up view downloads neither the EGM96 height grid nor the bundled city
+list: the HUD asks for the grid below 100 km, and Context asks for the cities
+once the view is closer than the globe. While the camera moves above 50 km,
+Context describes the view from the ellipsoid; the read after it settles uses
+the exact depth pick. Balanced quality skips multisampling on a computer that
+Auto would give Light.
+
 Every story is a GEV scene, played on the person's own globe through
 `SceneDirector`, with its labels, embedded media, A/B imagery split (marked
 `data-globe-overlay`) and data-pack cards kept while the rest of GEV is
