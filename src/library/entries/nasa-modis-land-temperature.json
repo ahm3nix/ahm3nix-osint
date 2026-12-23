@@ -1,0 +1,56 @@
+{
+  "id": "nasa-modis-land-temperature",
+  "kind": "tiles",
+  "family": "weather",
+  "title": "Land surface temperature, day (NASA MODIS)",
+  "provider": "NASA MODIS",
+  "description": "Daytime temperature of the ground surface (not the air) from MODIS Terra. Fills in through the UTC day; gaps are cloud.",
+  "icon": "♨",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Land_Surface_Temp_Day/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 7
+  },
+  "display": {
+    "opacity": 0.7,
+    "legend": [
+      {
+        "label": "−43 °C (230 K)",
+        "color": "#0100ff"
+      },
+      {
+        "label": "−13 °C (260 K)",
+        "color": "#04fff7"
+      },
+      {
+        "label": "17 °C (290 K)",
+        "color": "#bdff00"
+      },
+      {
+        "label": "47 °C (320 K)",
+        "color": "#ff9d00"
+      },
+      {
+        "label": "≥ 77 °C (350 K)",
+        "color": "#ff0100"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA MODIS Land Surface Temperature via GIBS",
+    "url": "https://earthdata.nasa.gov/gibs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

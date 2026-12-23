@@ -1,0 +1,60 @@
+{
+  "id": "nasa-imerg-precipitation",
+  "kind": "tiles",
+  "family": "weather",
+  "title": "Global precipitation, last 30 min (NASA IMERG)",
+  "provider": "NASA GPM",
+  "description": "Satellite-estimated rain and snow rate worldwide, half-hourly (IMERG Early Run). An estimate that arrives several hours late; it is not ground radar.",
+  "icon": "☂",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate_30min/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 6
+  },
+  "display": {
+    "opacity": 0.7,
+    "legend": [
+      {
+        "label": "Rain 0.1 mm/hr",
+        "color": "#00764e"
+      },
+      {
+        "label": "Rain 1.1 mm/hr",
+        "color": "#daea00"
+      },
+      {
+        "label": "Rain 15 mm/hr",
+        "color": "#bb0000"
+      },
+      {
+        "label": "Snow 0.3 mm/hr",
+        "color": "#74c5e5"
+      },
+      {
+        "label": "Snow 4 mm/hr",
+        "color": "#5632e0"
+      },
+      {
+        "label": "Snow ≥ 53 mm/hr",
+        "color": "#3a0330"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA GPM — IMERG via GIBS",
+    "url": "https://gpm.nasa.gov/data/imerg"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

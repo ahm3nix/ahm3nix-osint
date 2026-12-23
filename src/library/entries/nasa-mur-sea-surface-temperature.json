@@ -1,0 +1,56 @@
+{
+  "id": "nasa-mur-sea-surface-temperature",
+  "kind": "tiles",
+  "family": "environment",
+  "title": "Sea surface temperature (NASA MUR)",
+  "provider": "NASA JPL MUR",
+  "description": "Daily global sea surface temperature analysis at 1 km (GHRSST Level 4 MUR).",
+  "icon": "◌",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 7
+  },
+  "display": {
+    "opacity": 0.75,
+    "legend": [
+      {
+        "label": "6 °C",
+        "color": "#450a5c"
+      },
+      {
+        "label": "13 °C",
+        "color": "#235aad"
+      },
+      {
+        "label": "19 °C",
+        "color": "#37be00"
+      },
+      {
+        "label": "26 °C",
+        "color": "#fd7a00"
+      },
+      {
+        "label": "≥ 32 °C",
+        "color": "#6b0200"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA JPL PO.DAAC — GHRSST MUR via GIBS",
+    "url": "https://podaac.jpl.nasa.gov/dataset/MUR-JPL-L4-GLOB-v4.1"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

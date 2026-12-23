@@ -1,0 +1,52 @@
+{
+  "id": "nasa-modis-flood",
+  "kind": "tiles",
+  "family": "events",
+  "title": "Flood water, 3-day (NASA MODIS NRT)",
+  "provider": "NASA LANCE",
+  "description": "Near-real-time flood mapping from MODIS over a 3-day window: surface water, recurring flood and unusual flood. Cloud leaves gaps.",
+  "icon": "≈",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Flood_3-Day/default/default/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 9
+  },
+  "display": {
+    "opacity": 0.85,
+    "legend": [
+      {
+        "label": "Surface water",
+        "color": "#32d2f5"
+      },
+      {
+        "label": "Recurring flood",
+        "color": "#ffff00"
+      },
+      {
+        "label": "Flood",
+        "color": "#fa1e24"
+      },
+      {
+        "label": "Insufficient data",
+        "color": "#afafaf"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA LANCE MODIS NRT Global Flood Product",
+    "url": "https://www.earthdata.nasa.gov/data/instruments/modis/near-real-time-data/modis-nrt-global-flood-product"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

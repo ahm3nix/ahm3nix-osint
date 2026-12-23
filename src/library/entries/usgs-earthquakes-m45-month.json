@@ -1,0 +1,43 @@
+{
+  "id": "usgs-earthquakes-m45-month",
+  "kind": "dataset",
+  "family": "events",
+  "title": "Earthquakes M4.5+, past 30 days (USGS)",
+  "provider": "USGS",
+  "description": "Magnitude 4.5 and larger earthquakes worldwide over the past 30 days, from the USGS summary feed.",
+  "icon": "◎",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "geojson",
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson",
+    "fetch": "browser-direct",
+    "cacheSeconds": 900,
+    "maxBytes": 4194304,
+    "maxFeatures": 2000
+  },
+  "display": {
+    "color": "#ff6b35",
+    "label": "title",
+    "fields": [
+      "mag",
+      "place"
+    ],
+    "rank": {
+      "field": "mag",
+      "order": "desc"
+    }
+  },
+  "licence": {
+    "name": "USGS data: U.S. public domain",
+    "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits"
+  },
+  "attribution": {
+    "text": "U.S. Geological Survey Earthquake Hazards Program",
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

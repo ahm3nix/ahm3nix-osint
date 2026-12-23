@@ -1,0 +1,56 @@
+{
+  "id": "nasa-maiac-aerosol",
+  "kind": "tiles",
+  "family": "environment",
+  "title": "Haze, smoke and dust (NASA MAIAC AOD)",
+  "provider": "NASA MODIS",
+  "description": "Daily aerosol optical depth from MODIS Terra and Aqua: airborne haze, smoke and dust. Fills in through the UTC day; gaps are cloud or no satellite pass.",
+  "icon": "≋",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_MAIAC_L2G_AerosolOpticalDepth/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 7
+  },
+  "display": {
+    "opacity": 0.75,
+    "legend": [
+      {
+        "label": "AOD 0.15",
+        "color": "#ffd960"
+      },
+      {
+        "label": "AOD 0.30",
+        "color": "#ff9729"
+      },
+      {
+        "label": "AOD 0.45",
+        "color": "#ff4514"
+      },
+      {
+        "label": "AOD 0.60",
+        "color": "#d5080b"
+      },
+      {
+        "label": "AOD 5.0",
+        "color": "#7d000e"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA MODIS MAIAC via GIBS",
+    "url": "https://earthdata.nasa.gov/gibs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

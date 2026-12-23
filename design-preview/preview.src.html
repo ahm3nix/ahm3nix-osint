@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AHM3NIX light refresh</title>
+<meta name="claude:search" content="Clickable design preview of the AHM3NIX OSINT globe app with a calmer dark look. Drag the earth, switch layers on, open item details, stories, visual settings, chat and provider keys, and compare five colour sets. All data is sample data.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Sora;font-weight:300 700;src:url(data:font/woff2;base64,{{sora.woff2}}) format("woff2")}
+@font-face{font-family:MS;src:url(data:font/woff2;base64,{{icons.woff2}}) format("woff2")}
+:root{color-scheme:dark;--bg:#0c1a1f;--panel:rgba(18,38,45,.9);--solid:#1a3037;--acc:#5fe3ae;--on:#06251a;--two:#ffcb6b;--bad:#ff8080;--ink:#f1f7f5;--dim:#a9bdb9;--line:rgba(255,255,255,.14);--well:rgba(255,255,255,.07)}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Sora,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+i{font:normal 20px/1 MS;font-feature-settings:"liga";display:inline-block;flex:none;user-select:none}
+h2{font-size:16px;font-weight:600}h3{font-size:13px;font-weight:600;color:var(--dim);margin:16px 0 6px}
+small{font-size:12px;color:var(--dim)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#dots{pointer-events:none}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-top-color:rgba(255,255,255,.28);border-radius:18px;padding:16px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.brand{position:fixed;left:24px;top:18px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600}
+.brand img{width:44px;height:44px;border-radius:50%}.brand small{display:block;font-weight:400}
+.top{position:fixed;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.right{position:fixed;top:22px;right:24px;display:flex;gap:8px;align-items:center}
+.ib{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.ib:hover,.btn:hover,.rail button:hover{background:var(--solid)}
+.ib[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:99px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.btn.main{background:var(--acc);color:var(--on);border-color:transparent;font-weight:600}.btn.main:hover{filter:brightness(1.08)}
+.btn.bad{color:var(--bad)}
+.rail{left:24px;top:104px;padding:5px;display:grid;gap:3px;overflow:visible}
+.rail button{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--dim)}
+.rail button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.rail span,.tabs span{font-size:12px}.rail span{display:none}
+#left{left:90px;top:104px;width:310px;max-height:calc(100vh - 220px)}
+#ctx{right:24px;top:104px;width:310px;max-height:calc(100vh - 220px)}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:10px}.head h2{flex:1}
+.head button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}.head button:hover{background:var(--well)}
+.row{display:flex;align-items:center;gap:11px;width:100%;padding:8px 6px;border-radius:12px;text-align:left}
+.row:hover{background:var(--well)}.row>i{color:var(--dim)}.row div{flex:1}.row small{display:block}
+.row[aria-checked=true]>i{color:var(--acc)}
+.sw{width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.2);padding:3px;flex:none}
+.sw::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+[aria-checked=true] .sw{background:var(--acc)}[aria-checked=true] .sw::after{transform:translateX(16px);background:var(--on)}
+.field{width:100%;min-height:40px;padding:0 13px;border-radius:12px;background:var(--well);border:1px solid var(--line)}
+select.field option{background:var(--solid)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:7px 13px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+.chips button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:transparent;font-weight:600}
+.big{font-size:32px;font-weight:300;line-height:1.2}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.facts b{display:block;font-weight:400;font-size:17px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.dock{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(430px,calc(100vw - 32px));display:flex;gap:8px}
+.dock form{flex:1;position:relative}.dock .field{height:46px;border-radius:99px;padding-left:44px;background:var(--panel)}.dock form i{position:absolute;left:15px;top:13px;color:var(--dim)}.dock .ib{width:46px;height:46px;flex:none}
+.foot{position:fixed;right:24px;bottom:28px;display:flex;gap:8px}
+.credit{position:fixed;left:24px;bottom:28px;font-size:12px;color:var(--dim)}
+#hud{position:fixed;left:24px;bottom:56px;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+#chat{left:50%;transform:translateX(-50%);bottom:86px;width:min(430px,calc(100vw - 32px));max-height:55vh;background:var(--solid)}
+.msg{padding:9px 13px;border-radius:14px;background:var(--well);margin:8px 0;width:fit-content;max-width:88%}.msg.me{margin-left:auto;background:var(--acc);color:var(--on)}
+dialog{margin:auto;width:min(600px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:24px}
+dialog::backdrop{background:rgba(5,14,17,.6)}dialog h2{font-size:23px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.opt{padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--well);text-align:left}.opt i{color:var(--acc);font-size:26px;margin-bottom:8px}.opt b,.opt small{display:block}.opt b{font-weight:600}.opt[aria-pressed=true]{border:2px solid var(--acc);padding:15px}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.key{padding:12px 0;border-top:1px solid var(--line)}.key .field{margin-top:7px}
+.story{width:100%;text-align:left;padding:8px;border-radius:14px;margin-bottom:6px}.story:hover,.story[aria-pressed=true]{background:var(--well)}
+.thumb{height:96px;border-radius:12px;background:url(data:image/jpeg;base64,{{earth.jpg}});background-size:900px;margin-bottom:8px;display:flex;align-items:end;justify-content:end;padding:7px}.thumb span{background:var(--solid);border-radius:99px;padding:1px 9px;font-size:12px}
+#player{left:50%;transform:translateX(-50%);bottom:86px;width:min(560px,calc(100vw - 32px))}
+.bar{height:5px;border-radius:9px;background:var(--well);margin:12px 0}.bar div{height:100%;border-radius:9px;background:var(--acc)}
+#pal{right:24px;top:72px;width:290px;background:var(--solid);z-index:5}
+.sws{display:flex;gap:4px}.sws span{width:16px;height:16px;border-radius:50%;border:1px solid var(--line)}
+.tabs{display:none}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--solid);border:1px solid var(--line);border-radius:99px;padding:9px 18px;z-index:9;max-width:92vw}
+@media(max-width:1080px){#ctx:not(.sel){display:none}}
+@media(max-width:1180px){.credit{display:none}.top{display:none}}
+@media(max-width:767px){
+.brand{left:14px;top:12px;font-size:16px}.brand img{width:36px;height:36px}.brand small{display:none}.right{right:12px;top:10px}.right .word{display:none}.right .btn{width:40px;padding:0}
+.rail,.foot{display:none}#hud{left:16px;bottom:138px}
+.tabs{position:fixed;display:flex;left:8px;right:8px;bottom:8px;padding:5px;overflow:visible;background:var(--solid)}.tabs button{flex:1;min-height:50px;border-radius:13px;display:grid;place-items:center;align-content:center;gap:2px;color:var(--dim)}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.dock{bottom:82px}#left,#ctx{left:8px;right:8px;width:auto;top:auto;bottom:80px;max-height:58vh;background:var(--solid);z-index:3}#chat,#player{bottom:138px}#pal{right:12px;top:60px}.st #left{max-height:34vh}.st .dock{display:none}.st #player{bottom:calc(34vh + 88px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="globe" aria-label="Earth. Drag to turn, scroll to zoom."></canvas><canvas id="dots" aria-hidden="true"></canvas>
+<div class="brand"><img src="data:image/png;base64,{{coin.png}}" alt=""><div>AHM3NIX OSINT<small>No place left behind</small></div></div>
+<div class="top" id="top"></div>
+<div class="right"><button class="btn" data-a="pal"><i>palette</i><span class="word">Preview colours</span></button><button class="btn" data-a="stories" id="sbtn"></button></div>
+<nav class="panel rail" id="rail" aria-label="Panels"></nav>
+<section class="panel" id="left" aria-label="Open panel"></section><section class="panel" id="ctx" aria-label="Context"></section>
+<div id="hud" hidden></div><div class="credit">Sample data. Earth: Natural Earth</div>
+<section class="panel" id="player" hidden></section><section class="panel" id="chat" hidden></section>
+<div class="dock"><button class="ib" data-a="mic" aria-label="Voice"><i>mic</i></button><form id="find"><i>search</i><input class="field" id="q" list="places" placeholder="Search places, layers, flights" aria-label="Search"><datalist id="places"></datalist></form><button class="ib" data-a="chat" aria-label="Chat"><i>chat</i></button></div>
+<div class="foot"><button class="btn" data-a="keys"><i>bolt</i>Power up</button><button class="btn" data-a="lang"><i>language</i>EN</button></div>
+<nav class="panel tabs" id="tabs" aria-label="Phone panels"></nav>
+<section class="panel" id="pal" hidden aria-label="Colour sets"></section><div class="toast" id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script>{
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PAL={'Teal and green':['#0c1a1f','18,38,45','#1a3037','#5fe3ae','#06251a','#ffcb6b'],'Coin gold':['#14130f','40,36,27','#332e22','#ffcb6b','#2b1d00','#5fe3ae'],'Night blue':['#0b1526','20,34,58','#1a2b47','#7cc4ff','#04203a','#ffcb6b'],'Graphite':['#141618','36,40,44','#2a2f33','#d5dde2','#14181a','#6fd8f5'],'Plum and rose':['#1b1220','46,31,53','#38263f','#ff9dac','#3a0a14','#ffcb6b']};
+const G=[['Movement',[['satellites','Satellites','satellite_alt','CelesTrak',9],['flights','Live flights','flight','OpenSky, adsb.lol',12],['military','Military flights','flag','adsb.lol',0],['local-adsb','Local ADS-B','radar','Browser SDR',0],['vessels','Live vessels','directions_boat','AISStream',8],['traffic','Street traffic','traffic','OpenStreetMap, TomTom',0],['transit','Transit','train','GTFS-RT',0],['rail','Rail','train','GTFS-RT',0],['bike','Bike share','pedal_bike','GBFS',0]]],
+['Cameras',[['cctv','Cameras','videocam','Public cameras',6],['imagery','Recent imagery','photo_camera','Sentinel-2',0],['street','Street level','streetview','Street photos',0]]],
+['Infrastructure',[['alpr','Mapped ALPR cameras','photo_camera','OpenStreetMap',0],['inst','Mapped installations','flag','OpenStreetMap',0],['air','Prohibited and restricted airspace','warning','Airspace data',0],['dc','Data centers','factory','Local data',0],['cables','Submarine cables','cable','TeleGeography',0],['dams','Dams','water_drop','Local data',0],['sea','Sea marks','anchor','OpenSeaMap',0],['ski','Ski pistes','downhill_skiing','OpenStreetMap',0]]],
+['Events',[['space','Space missions (30d)','rocket_launch','Launch Library',0],['quakes','Earthquakes (24h)','earthquake','USGS',8],['fires','Active fires','local_fire_department','NASA FIRMS',8],['perim','Fire perimeters','local_fire_department','Agency data',0],['gnss','GNSS integrity','my_location','ADS-B derived',0],['ghost','S2 GhostMaps','layers','Sentinel-2',0],['wreck','Shipwrecks','sailing','Wikidata',0],['news','News','newspaper','GDELT',0],['media','Country media','tv','YouTube, Google News',0]]],
+['Wildlife',[['wild','Wildlife sightings','pets','Public sightings',0]]],
+['Weather',[['wind','Wind','air','GFS, ECMWF',0],['rain','Rain radar','rainy','Radar mosaic',0],['clouds','Satellite clouds','cloud','NOAA nowCOAST',0],['light','Lightning density','thunderstorm','NOAA nowCOAST',0],['cyc','Cyclone advisories','cyclone','Advisory centres',0],['aq','Air quality','air','OpenAQ, CAMS',0]]],['Audio',[['radio','Radio','radio','Public stations',0]]]];
+const L=G.flatMap(g=>g[1]),lay=id=>L.find(l=>l[0]===id);
+const SPOT={flights:[[25.1,66.2],[31.4,73.8],[25.9,55.6],[28.5,48],[41,29],[48,8],[19,72],[35,51],[23.5,41],[12,45],[1,37],[52,30]],satellites:[[10,60],[45,80],[-20,30],[30,10],[55,50],[0,90],[-35,60],[20,-10],[62,100]],vessels:[[24.2,66.6],[26.3,56.4],[12.5,44],[29,33],[20,38.5],[6,79],[35,18],[-5,45]],cctv:[[24.86,67],[25.2,55.27],[41,28.98],[51.5,-.1],[48.85,2.35],[-1.29,36.8]],quakes:[[36.5,70.9],[38,38],[28.2,84.7],[34,46],[-6,68],[39,22],[12,57],[30,57]],fires:[[-8,26],[-12,22],[-5,18],[9,20],[-15,35],[30.5,73],[21,82],[7,31]]};
+const COL={flights:'--acc',satellites:'--ink',vessels:'--two',cctv:'--ink',quakes:'--bad',fires:'--bad'};
+const ST=[['Nepal flood incident','Floods','5:19',28.2,85.4,'The Bhote Koshi flood path, from the upper valley down.'],['Global flights radar','Flights','0:29',50,10,'Air traffic over the Atlantic, Europe, Japan and San Francisco.'],['Orbital watch','Space','0:30',5,20,'Satellites in orbit, watched from over Florida, Africa, Tokyo and Paris.'],['Thermal threat board','Earthquakes','0:28',36,138,'Recent earthquakes in California, Japan, New Zealand and off Portugal.'],['City overload','Infrastructure','0:32',40.7,-74,'Flights, satellites and traffic over New York, Los Angeles and London.'],['Omniscience pullback','Space','0:30',35.7,139.7,'From Tokyo out to the whole globe.']];
+const PLACES={Karachi:[24.86,67],Lahore:[31.55,74.34],Islamabad:[33.68,73.05],Riyadh:[24.71,46.67],Dubai:[25.2,55.27],London:[51.5,-.12],Tokyo:[35.68,139.69],'New York':[40.71,-74]};
+const PAN=[['layers','Data layers','layers'],['tools','Utilities','handyman'],['author','Authoring','movie'],['visual','Visual','palette']];
+const S={on:{flights:1,quakes:1},panel:innerWidth<768?'':'layers',sel:null,lat:24,lon:52,z:1,look:'Normal',map:'Esri satellite',hud:0,stories:0,story:0,play:0,t:0,topic:'All',f:'',pal:'Teal and green',step:1,start:'Explore manually',smart:0,ctx:innerWidth>1080,shots:['Karachi port','Arabian Sea'],mode:'Balanced'};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const sw=(a,n,ic,sub,on)=>`<button class="row" role="switch" aria-checked="${!!on}" data-a="${a}"><i>${ic}</i><div>${n}${sub?`<small>${sub}</small>`:''}</div><span class="sw"></span></button>`;
+const chips=(a,xs,cur)=>`<div class="chips">${xs.map(x=>`<button data-a="${a}:${x}" aria-pressed="${x===cur}">${x}</button>`).join('')}</div>`;
+const head=(t,a)=>`<div class="head"><h2>${t}</h2><button data-a="${a}" aria-label="Close ${t}"><i>close</i></button></div>`;
+const rng=(n,v)=>`<h3>${n}</h3><input type="range" aria-label="${n}" value="${v}">`;
+function layerRows(){const q=S.f.toLowerCase();return G.map(([g,ls])=>{const r=ls.filter(l=>l[1].toLowerCase().includes(q));return r.length?`<h3>${g}</h3>`+r.map(l=>sw('lay:'+l[0],l[1],l[2],S.on[l[0]]?(l[4]?l[4]+' shown, ':'On, ')+l[3]:l[3],S.on[l[0]])).join(''):''}).join('')||'<p>No layer has that name.</p>'}
+function left(){const p=S.panel;$('left').hidden=!p&&!S.stories;if(S.stories){const xs=ST.filter(s=>S.topic==='All'||s[1]===S.topic);$('left').innerHTML=head('AHM3NIX Stories','stories')+chips('topic',['All','Floods','Earthquakes','Flights','Space','Infrastructure'],S.topic)+'<br>'+xs.map(s=>{const i=ST.indexOf(s);return `<button class="story" data-a="story:${i}" aria-pressed="${i===S.story}"><div class="thumb" style="background-position:${-(s[4]+180)/360*900+140}px ${-(90-s[3])/180*450+48}px"><span>${s[2]}</span></div><b>${s[0]}</b><small style="display:block">${s[1]}</small></button>`}).join('');return}
+$('left').innerHTML=!p?'':head(PAN.find(x=>x[0]===p)[1],'panel:'+p)+({layers:()=>sw('smart','Smart layers','auto_awesome','Picks layers for this height',S.smart)+`<input class="field" id="lf" placeholder="Find a layer" aria-label="Find a layer" value=""><div id="rows">${layerRows()}</div><button class="btn main" style="width:100%;margin-top:14px" data-a="lib">Browse data library</button>`,
+tools:()=>[['directions','Directions','Route between two places'],['location_on','OSM places','OpenStreetMap'],['draw','Draw','Mark areas and lines'],['upload_file','Import','Add your own map file']].map(x=>`<button class="row" data-a="say:${x[1]} opens in the real app"><i>${x[0]}</i><div>${x[1]}<small>${x[2]}</small></div></button>`).join(''),
+author:()=>`<h3>Scene</h3><select class="field" aria-label="Scene"><option>My first scene<option>Nepal flood incident</select><h3>Shots</h3>${S.shots.map((s,i)=>`<div class="row"><i>photo_camera</i><div>${s}</div><button data-a="del:${i}" aria-label="Delete ${s}"><i>delete</i></button></div>`).join('')||'<small>No shots yet. Capture the current view.</small>'}<button class="btn main" style="width:100%;margin:10px 0" data-a="shot"><i>add</i>Capture shot</button><h3>Save and share</h3><div class="chips">${['Export','Import','Save to stories'].map(x=>`<button data-a="say:${x} works in the real app">${x}</button>`).join('')}</div>`,
+visual:()=>`<h3>Look</h3>${chips('look',['Normal','FLIR','NVG','CRT','Noir','Anime'],S.look)}<h3>Map source</h3>${chips('map',['Esri satellite','OSM','Google 3D','Bing aerial'],S.map)}<h3>Overlay</h3>${sw('hud','Map details','my_location','Coordinates and height',S.hud)}${rng('Detection density',75)}${rng('Fade',7)}<h3>Allocation</h3>${chips('mode',['Balanced','Elastic','Weighted'],S.mode)}`})[p]()}
+const VAL={flights:[['Altitude','34,000 ft'],['Speed','452 kt'],['Heading','284°'],['Type','A320']],vessels:[['Speed','13.2 kt'],['Course','246°'],['Type','Cargo'],['Status','Under way']],quakes:[['Magnitude','4.6'],['Depth','32 km'],['Time','2 h ago'],['Source','USGS']],fires:[['Confidence','High'],['Power','18 MW'],['Seen','3 h ago'],['Source','NASA FIRMS']],satellites:[['Height','548 km'],['Speed','7.6 km/s'],['Orbit','Low'],['Source','CelesTrak']],cctv:[['Status','Online'],['Refresh','60 s'],['View','North'],['Source','City feed']]};
+function ctx(){const c=$('ctx');c.hidden=S.stories||!S.ctx;c.classList.toggle('sel',S.ctx);const on=Object.keys(S.on);if(S.sel){const[k,n]=S.sel,l=lay(k);c.innerHTML=head(l[1].replace(/s( \(24h\))?$/,'')+' '+(n+1),'unsel')+`<small>Sample item from ${l[3]}</small><div class="big" style="margin-top:12px">${VAL[k][0][1]}</div><small>${VAL[k][0][0]}</small><div class="facts">${VAL[k].slice(1).map(v=>`<div><small>${v[0]}</small><b>${v[1]}</b></div>`).join('')}</div><button class="btn main" style="width:100%" data-a="focus">Go to it</button>`;return}
+c.innerHTML=head('Context','ctx')+`<div class="big">${Math.round(23000/S.z).toLocaleString()} km</div><small>Camera height</small><input type="range" id="alt" min="1" max="4" step=".05" value="${S.z}" aria-label="Zoom"><h3>${on.length?'Layers on':'No layers on'}</h3>`+(on.map(k=>{const l=lay(k);return `<button class="row" data-a="pick:${k}"><i style="color:var(${COL[k]||'--acc'})">${l[2]}</i><div>${l[1]}</div><small>${l[4]||'On'}</small></button>`}).join('')||'<button class="btn" data-a="panel:layers">Turn on layers</button>')+(S.on.media?`<h3>Country media: Pakistan</h3><div class="thumb" style="background-position:-480px -130px;justify-content:center;align-items:center"><button class="btn main" data-a="say:Live TV plays in the real app"><i>play_arrow</i>Play</button></div><h3>Headlines</h3><p>Sample headline about local weather<br><small>Sample source, today</small></p><p>Sample headline about a cricket match<br><small>Sample source, today</small></p><h3>Influencers</h3><p>Sample public figure<br><small>Instagram, 1.2M followers</small></p>`:'')}
+function player(){const p=$('player');p.hidden=!S.stories;if(!S.stories)return;const s=ST[S.story];p.innerHTML=`<h2>${s[0]}</h2><small>${s[5]}</small><div class="bar"><div id="pb" style="width:${S.t}%"></div></div><div style="display:flex;gap:8px;justify-content:center"><button class="ib" data-a="step:-1" aria-label="Previous story"><i>skip_previous</i></button><button class="btn main" data-a="play"><i>${S.play?'pause':'play_arrow'}</i>${S.play?'Pause':'Play'}</button><button class="ib" data-a="step:1" aria-label="Next story"><i>skip_next</i></button></div>`}
+function chrome(){$('rail').hidden=!!S.stories;$('rail').innerHTML=PAN.map(p=>`<button data-a="panel:${p[0]}" title="${p[1]}" aria-label="${p[1]}" aria-pressed="${S.panel===p[0]}"><i>${p[2]}</i></button>`).join('');
+$('tabs').innerHTML=[...PAN.filter(p=>p[0]!=='author'),['ctx','Context','my_location'],['keys','Keys','bolt']].map(p=>`<button data-a="${p[0]==='ctx'||p[0]==='keys'?p[0]:'panel:'+p[0]}" aria-pressed="${p[0]==='ctx'?S.ctx:S.panel===p[0]}"><i>${p[2]}</i><span>${p[1].replace('Data layers','Layers').replace('Utilities','Tools')}</span></button>`).join('');
+$('sbtn').innerHTML=S.stories?'<i>public</i><span class="word">Back to globe</span>':'<i>movie</i><span class="word">Stories</span>';$('sbtn').className='btn'+(S.stories?' main':'');$('sbtn').setAttribute('aria-label',S.stories?'Back to globe':'Stories');
+$('top').innerHTML=[['clear','layers_clear','Turn all layers off'],['share','link','Copy share link'],['north','my_location','Centre on Pakistan'],['reset','public','Whole globe'],['hud','tune','Map details']].map(b=>`<button class="ib" data-a="${b[0]}" title="${b[2]}" aria-label="${b[2]}" ${b[0]==='hud'?`aria-pressed="${!!S.hud}"`:''}><i>${b[1]}</i></button>`).join('');
+$('pal').innerHTML=head('Colours','pal')+Object.entries(PAL).map(([n,c])=>`<button class="row" data-a="setpal:${n}"><div>${n}</div>${S.pal===n?'<i>check</i>':''}<span class="sws">${[c[0],c[2],c[3],c[5]].map(x=>`<span style="background:${x}"></span>`).join('')}</span></button>`).join('')+'<small>For this preview only.</small>'}
+function all(){document.body.classList.toggle('st',!!S.stories);chrome();left();ctx();player();draw()}
+let tt;function say(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)}
+const modal=h=>{$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()};
+const opt=(a,ic,t,d,on)=>`<button class="opt" data-a="${a}" aria-pressed="${on}"><i>${ic}</i><b>${t}</b><small>${d}</small></button>`;
+function welcome(){const n=S.step;modal(`<small>Step ${n} of 3</small><h2>${['Welcome to AHM3NIX OSINT','Where do you want to start?','Three things to know'][n-1]}</h2><div class="opts">${n===1?opt('say:Keyhole is selected','radar','Keyhole','The spy-satellite simulator, for exploring.',true)+opt('say:Analyst is coming soon','newspaper','Analyst','Coming soon. A cleaner view for research.',false):n===2?[['rocket_launch','Space missions','Launches and spacecraft'],['local_fire_department','Environmental','Earthquakes and fires'],['public','Explore manually','Begin with a clean globe']].map(x=>opt('start:'+x[1],x[0],x[1],x[2],S.start===x[1])).join(''):[['search','Search places','Type a place into the search bar.'],['layers','Turn on layers','See flights, ships, cameras and weather.'],['my_location','Click anything','Select a map item to see its details.']].map(x=>`<div class="opt"><i>${x[0]}</i><b>${x[1]}</b><small>${x[2]}</small></div>`).join('')}</div><div class="actions"><button class="btn" data-a="close">Skip</button>${n>1?'<button class="btn" data-a="wel:-1">Back</button>':''}<button class="btn main" data-a="wel:1">${n<3?'Next':'Enter keyhole'}</button></div>`)}
+const act={panel:v=>{S.panel=S.panel===v?'':v;S.stories=0;if(innerWidth<768)S.ctx=false},lay:v=>{S.on[v]?delete S.on[v]:S.on[v]=1;if(S.sel&&!S.on[S.sel[0]])S.sel=null},smart:()=>{S.smart=!S.smart},look:v=>{S.look=v;$('globe').style.filter={FLIR:'grayscale(1) contrast(1.5) invert(1)',NVG:'grayscale(1) sepia(1) hue-rotate(65deg) saturate(3)',CRT:'saturate(1.5) contrast(1.3)',Noir:'grayscale(1) contrast(1.5)',Anime:'saturate(1.9)'}[v]||''},map:v=>{S.map=v;say('The preview has one map only')},mode:v=>{S.mode=v},hud:()=>{S.hud=!S.hud},
+ctx:()=>{S.ctx=!S.ctx;if(innerWidth<768)S.panel=''},unsel:()=>{S.sel=null},pick:v=>{SPOT[v]?sel(v,0):say('This layer has no sample items')},focus:()=>{const p=SPOT[S.sel[0]][S.sel[1]];fly(p[0],p[1],2.4)},
+stories:()=>{S.stories=!S.stories;S.play=0;S.t=0;if(S.stories){$('chat').hidden=true;go()}},story:v=>{S.story=+v;S.t=0;go()},step:v=>{S.story=(S.story+ +v+ST.length)%ST.length;S.t=0;go()},play:()=>{S.play=!S.play},topic:v=>{S.topic=v},
+clear:()=>{S.on={};S.sel=null},share:()=>say('Share links work in the real app'),north:()=>fly(30,69,2.4),reset:()=>fly(24,52,1),mic:()=>say('Voice works in the real app'),lang:()=>say('13 languages stay in the real app'),say,
+chat:()=>{const c=$('chat');c.hidden=!c.hidden;if(!c.innerHTML)c.innerHTML=head('AHM3NIX chat','chat')+`<div id="log"><div class="msg">Ask about the map, or tell it where to go.</div></div><div class="chips"><button data-a="ask:Fly to Tokyo">Fly to Tokyo</button><button data-a="ask:Show live flights">Show live flights</button><button data-a="ask:Reset to globe view">Reset to globe view</button></div>`},
+ask:v=>{const add=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('log').append(d)};add(v,'me');if(/Tokyo/.test(v))fly(35.7,139.7,2);else if(/flights/.test(v))S.on.flights=1;else fly(24,52,1);add('Done.','')},
+shot:()=>{S.shots.push('Shot '+(S.shots.length+1))},del:v=>{S.shots.splice(+v,1)},pal:()=>{$('pal').hidden=!$('pal').hidden},setpal:v=>{S.pal=v;const c=PAL[v],r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--panel',`rgba(${c[1]},.9)`);['--solid','--acc','--on','--two'].forEach((k,i)=>r.setProperty(k,c[i+2]))},
+keys:()=>modal(`<h2>Power up the globe</h2><p style="color:var(--dim);margin:8px 0 14px">The globe already works without keys. Each key turns on one more live source.</p>${[['Google Maps','Photorealistic 3D planet, place search and Street View'],['OpenAI','Voice control'],['Gemini','Gemini Live voice control'],['AISStream','Live ships, worldwide'],['NASA FIRMS','Live active-fire detections'],['OpenAQ','Air-quality observations worldwide']].map(k=>`<div class="key"><b>${k[0]}</b><small style="display:block">${k[1]}</small><div class="field" style="display:flex;align-items:center;color:var(--dim)">Key box, off in this preview</div></div>`).join('')}<div class="actions"><button class="btn main" data-a="close">Close</button></div>`),
+lib:()=>modal(`<h2>Data library</h2><p style="color:var(--dim);margin-top:8px">World maps you can add as layers.</p><div class="opts">${[['earthquake','Earthquakes'],['rainy','Rain'],['water_drop','Floods'],['visibility_off','Night lights'],['local_fire_department','Heat'],['public','People']].map(x=>opt('say:'+x[1]+' can be added in the real app',x[0],x[1],'Add to map',false)).join('')}</div><div class="actions"><button class="btn main" data-a="close">Close</button></div>`),
+close:()=>$('dlg').close(),start:v=>{S.start=v;welcome()},wel:v=>{S.step+=+v;if(S.step>3){$('dlg').close();S.step=1;S.on=S.start==='Environmental'?{quakes:1,fires:1}:S.start==='Space missions'?{space:1,satellites:1}:{}}else welcome()}};
+const noDraw=new Set(['say','close','keys','lib','start','share','mic','lang','pal']);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,i=k.indexOf(':'),n=i<0?k:k.slice(0,i),sc=$('left').scrollTop;act[n](i<0?undefined:k.slice(i+1));if(!noDraw.has(n)){all();if(n!=='panel'&&n!=='stories')$('left').scrollTop=sc;[...document.querySelectorAll('[data-a]')].find(x=>x.dataset.a===k&&x.offsetParent)?.focus({preventScroll:true})}});
+document.addEventListener('input',e=>{if(e.target.id==='lf'){S.f=e.target.value;$('rows').innerHTML=layerRows()}if(e.target.id==='alt'){S.z=+e.target.value;document.querySelector('#ctx .big').textContent=Math.round(23000/S.z).toLocaleString()+' km';draw()}});
+$('places').innerHTML=Object.keys(PLACES).map(p=>`<option>${p}`).join('');
+$('find').addEventListener('submit',e=>{e.preventDefault();const q=$('q').value.trim().toLowerCase();if(!q)return;const p=Object.keys(PLACES).find(k=>k.toLowerCase().includes(q)),l=L.find(l=>l[1].toLowerCase().includes(q));if(p){fly(...PLACES[p],2.4);say(p)}else if(l){S.on[l[0]]=1;all();say(l[1]+' is on')}else say('Not in the sample. Try Karachi, Dubai or flights.')});
+function go(){fly(ST[S.story][3],ST[S.story][4],1.9)}
+setInterval(()=>{if(!S.play||!S.stories)return;S.t+=2;if(S.t>=100){S.t=0;S.play=0;player()}else $('pb').style.width=S.t+'%'},200);
+let an;function fly(la,lo,z){cancelAnimationFrame(an);const a=[S.lat,S.lon,S.z],d=((lo-a[1]+540)%360)-180,t0=performance.now();if(calm){S.lat=la;S.lon=a[1]+d;S.z=z;draw();return}const f=t=>{let k=Math.min(1,(t-t0)/900);k=k*k*(3-2*k);S.lat=a[0]+(la-a[0])*k;S.lon=a[1]+d*k;S.z=a[2]+(z-a[2])*k;draw();if(k<1)an=requestAnimationFrame(f);else if(!S.sel)ctx()};an=requestAnimationFrame(f)}
+function sel(k,n){S.sel=[k,n];S.ctx=true;if(innerWidth<768)S.panel='';all()}
+const cv=$('globe'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true}),dc=$('dots').getContext('2d');let U={},ready=0,hits=[],W,H,R,cy;
+if(gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},p=gl.createProgram();
+gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 c;uniform float r,la,lo;uniform sampler2D t;void main(){vec2 q=(gl_FragCoord.xy-c)/r;float d=length(q);if(d>1.){float g=.35*exp(-(d-1.)*22.);gl_FragColor=vec4(vec3(.55,.8,.9)*g,g);return;}float z=sqrt(1.-d*d);float y=q.y*cos(la)+z*sin(la);float w=z*cos(la)-q.y*sin(la);float lon=lo+atan(q.x,w);vec3 k=texture2D(t,vec2(fract(lon/6.2831853+.5),.5-asin(clamp(y,-1.,1.))/3.14159265)).rgb;float e=smoothstep(1.,.985,d);gl_FragColor=vec4(k*(.45+.6*z)*e,e);}`));
+gl.linkProgram(p);gl.useProgram(p);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0);for(const u of['c','r','la','lo'])U[u]=gl.getUniformLocation(p,u);
+const im=new Image();im.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);ready=1;draw()};im.src=[...document.styleSheets[0].cssRules].find(r=>r.selectorText==='.thumb').style.backgroundImage.slice(5,-2)}else say('This browser cannot draw the globe');
+function size(){const k=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;for(const c of[cv,$('dots')]){c.width=W*k;c.height=H*k}dc.setTransform(k,0,0,k,0,0);draw()}
+function draw(){if(!W)return;const k=cv.width/W,rd=Math.PI/180;R=Math.min(W*.44,H*.345)*S.z;cy=H*.49;if(ready){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.c,W/2*k,(H-cy)*k);gl.uniform1f(U.r,R*k);gl.uniform1f(U.la,S.lat*rd);gl.uniform1f(U.lo,S.lon*rd);gl.drawArrays(gl.TRIANGLES,0,3)}
+dc.clearRect(0,0,W,H);hits=[];for(const id in S.on)(SPOT[id]||[]).forEach((p,n)=>{const a=p[0]*rd,b=(p[1]-S.lon)*rd,l=S.lat*rd,x=Math.cos(a)*Math.sin(b),y=Math.sin(a)*Math.cos(l)-Math.cos(a)*Math.cos(b)*Math.sin(l),z=Math.sin(a)*Math.sin(l)+Math.cos(a)*Math.cos(b)*Math.cos(l);if(z<.05)return;const X=W/2+x*R,Y=cy-y*R,on=S.sel&&S.sel[0]===id&&S.sel[1]===n;hits.push([X,Y,id,n]);dc.beginPath();dc.arc(X,Y,on?9:5.5,0,7);dc.fillStyle=css(COL[id]);dc.fill();dc.lineWidth=2;dc.strokeStyle=on?'#fff':'#0c1a1f';dc.stroke()});
+$('hud').hidden=!S.hud||!!S.stories;const lo=((S.lon+540)%360)-180;$('hud').textContent=`${Math.abs(S.lat).toFixed(2)}° ${S.lat<0?'S':'N'}, ${Math.abs(lo).toFixed(2)}° ${lo<0?'W':'E'}, height ${Math.round(23000/S.z).toLocaleString()} km`}
+let dr;cv.addEventListener('pointerdown',e=>{cancelAnimationFrame(an);dr=[e.clientX,e.clientY,S.lat,S.lon,0];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!dr)return;const x=e.clientX-dr[0],y=e.clientY-dr[1];if(Math.abs(x)+Math.abs(y)>5)dr[4]=1;if(dr[4]){S.lon=dr[3]-x/R*57;S.lat=Math.max(-85,Math.min(85,dr[2]+y/R*57));draw()}});
+cv.addEventListener('pointerup',e=>{if(dr&&!dr[4]){const h=hits.find(h=>Math.hypot(h[0]-e.clientX,h[1]-e.clientY)<16);if(h)sel(h[2],h[3])}dr=null});cv.addEventListener('pointercancel',()=>dr=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();S.z=Math.max(1,Math.min(4,S.z*(e.deltaY<0?1.1:.91)));draw();if(!S.sel)ctx()},{passive:false});
+addEventListener('resize',size);all();size();welcome();
+}</script></body></html>

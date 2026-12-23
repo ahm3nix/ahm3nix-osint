@@ -1,0 +1,60 @@
+{
+  "id": "sedac-population-density",
+  "kind": "tiles",
+  "family": "environment",
+  "title": "Population density, 2020 (SEDAC GPW v4)",
+  "provider": "NASA SEDAC",
+  "description": "People per square kilometre in 2020 from the Gridded Population of the World, version 4.11.",
+  "icon": "⁂",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GPW_Population_Density_2020/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 7
+  },
+  "display": {
+    "opacity": 0.7,
+    "legend": [
+      {
+        "label": "< 1 /km²",
+        "color": "#fff2d1"
+      },
+      {
+        "label": "4 /km²",
+        "color": "#ffddab"
+      },
+      {
+        "label": "18 /km²",
+        "color": "#fabc60"
+      },
+      {
+        "label": "125 /km²",
+        "color": "#fc933f"
+      },
+      {
+        "label": "400 /km²",
+        "color": "#f14624"
+      },
+      {
+        "label": "≥ 1000 /km²",
+        "color": "#bd0026"
+      }
+    ]
+  },
+  "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "attribution": {
+    "text": "CIESIN, Columbia University — Gridded Population of the World v4.11 (NASA SEDAC)",
+    "url": "https://sedac.ciesin.columbia.edu/data/collection/gpw-v4"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}

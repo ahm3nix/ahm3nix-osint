@@ -1,0 +1,60 @@
+{
+  "id": "nasa-viirs-night-lights",
+  "kind": "tiles",
+  "family": "imagery",
+  "title": "Night lights, latest pass (NASA VIIRS DNB)",
+  "provider": "NASA VIIRS",
+  "description": "The newest night pass of the VIIRS Day/Night Band on NOAA-20: city lights, gas flares, fires and moonlit cloud. Fills in through the UTC day.",
+  "icon": "☾",
+  "maintainer": "local-fork",
+  "coverage": {
+    "global": true
+  },
+  "source": {
+    "format": "xyz",
+    "url": "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png",
+    "fetch": "browser-direct",
+    "cacheSeconds": 3600,
+    "minZoom": 0,
+    "maxZoom": 8
+  },
+  "display": {
+    "opacity": 0.85,
+    "legend": [
+      {
+        "label": "0 nW/(cm² sr)",
+        "color": "#070707"
+      },
+      {
+        "label": "3.5 nW/(cm² sr)",
+        "color": "#6a6a6a"
+      },
+      {
+        "label": "7.2 nW/(cm² sr)",
+        "color": "#939393"
+      },
+      {
+        "label": "13 nW/(cm² sr)",
+        "color": "#b7b7b7"
+      },
+      {
+        "label": "22 nW/(cm² sr)",
+        "color": "#dbdbdb"
+      },
+      {
+        "label": "≥ 38 nW/(cm² sr)",
+        "color": "#ffffff"
+      }
+    ]
+  },
+  "licence": {
+    "name": "NASA data: U.S. public domain; no endorsement implied",
+    "url": "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies"
+  },
+  "attribution": {
+    "text": "NASA VIIRS Day/Night Band via GIBS",
+    "url": "https://earthdata.nasa.gov/gibs"
+  },
+  "status": "community",
+  "reviewed": "2026-12-06"
+}
