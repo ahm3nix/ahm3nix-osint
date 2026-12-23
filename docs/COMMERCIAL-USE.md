@@ -39,3 +39,10 @@ terms were not read in full.
 
 adsb.lol and OpenStreetMap (ODbL: credit, and share changes to the data),
 GDELT, NASA, NOAA, USGS, Copernicus/Sentinel, Wikidata, Natural Earth.
+
+## Planned: Free and Paid versions
+
+Not started; postponed on 2026-12-23. One app with two versions, and one list
+where each data source is set to Free, Paid or both. Proposed start: Free has
+every source; Paid leaves out those under "Not allowed commercially" and warns
+when one is added. Then replace what Paid is missing, flights and news first.
