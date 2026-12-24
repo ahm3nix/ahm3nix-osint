@@ -78,6 +78,9 @@ export const UNIT_TEST_NODE_FLAGS = Object.freeze([
   '--import=./build/registerVue.js',
   // Every translation catalog is loaded, so a test's setLocale applies at once.
   '--import=./src/testSupport/loadCatalogs.mjs',
+  // contextPanel.test.mjs grows to about 3 GB over its 400 tests, more than
+  // Node's default heap on a machine with 8 GB.
+  '--max-old-space-size=4096',
 ]);
 
 function runTests(args) {

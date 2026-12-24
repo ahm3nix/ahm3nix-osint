@@ -4,6 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { formatDate, t } from '../../../i18n/index.js';
 import { NEWS_DAYS } from '../../../search/newsSearch.js';
 import UiButton from '../../kit/UiButton.vue';
+import UiCloseButton from '../../kit/UiCloseButton.vue';
 import UiIcon from '../../kit/UiIcon.vue';
 import RailPanel from '../../rail/RailPanel.vue';
 import { useLocationStore } from '../../stores/location.js';
@@ -60,7 +61,7 @@ function goTo(place) {
     <form class="news-search-form" role="search" @submit.prevent="store.search(text)">
       <input v-model="text" type="search" minlength="2" maxlength="120" :aria-label="t('Country, city or topic')" :placeholder="t('Country, city or topic')" autocomplete="off" />
       <UiButton type="submit" :label="t('Search news')"><UiIcon name="search" :size="null" /></UiButton>
-      <UiButton type="button" :label="t('Close news search')" @click="store.close()"><UiIcon name="close" :size="null" /></UiButton>
+      <UiCloseButton type="button" bare glyph="icon" :label="t('Close news search')" @click="store.close()" />
     </form>
     <div class="news-search-days" role="group" :aria-label="t('How far back')">
       <UiButton v-for="count in NEWS_DAYS" :key="count" type="button" :pressed="days === count" pressed-class="is-on" @click="store.search(query, { within: count })">{{ dayLabel(count) }}</UiButton>
