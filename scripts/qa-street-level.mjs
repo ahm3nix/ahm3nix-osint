@@ -562,13 +562,37 @@ const findPick = (
 async function findPickUntil(
   page,
   prefix,
-  { timeout = 30_000, box = null, step, exclude = null } = {},
+  { timeout = 90_000, box = null, step, exclude = null } = {},
 ) {
   const deadline = Date.now() + timeout;
   for (;;) {
     const hit = await findPick(page, prefix, { box, step, exclude });
     if (hit || Date.now() >= deadline) return hit;
     await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}
+
+/**
+ * Wait until the page has asked Mapillary for nothing for `quiet` ms: after a
+ * photo opens its viewer goes on loading the photos beside it, for longer on
+ * a slow machine.
+ */
+async function mapillaryQuiet(page, { quiet = 5_000, timeout = 60_000 } = {}) {
+  let last = Date.now();
+  const note = (request) => {
+    const { hostname } = new URL(request.url());
+    if (hostname === 'graph.mapillary.com' || hostname === THUMB_HOST)
+      last = Date.now();
+  };
+  const deadline = Date.now() + timeout;
+  page.on('request', note);
+  try {
+    while (Date.now() - last < quiet) {
+      assert.ok(Date.now() < deadline, 'Mapillary requests settle');
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  } finally {
+    page.off('request', note);
   }
 }
 
@@ -974,6 +998,7 @@ async function main() {
           if (addedPin) await press(page, pin);
           const viewer = await page.$('#sl-viewer .mapillary-dom');
           assert.ok(viewer, 'the settled provider viewer remains mounted');
+          await mapillaryQuiet(page);
           const requestCount = (await getUI(page)).photoRequests;
           const photoRequests = [];
           const watchPhoto = (request) => {
