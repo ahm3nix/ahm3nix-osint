@@ -43,6 +43,9 @@ export { STREET_LEVEL_LAYER_ID } from './policy.js';
 
 /** Longest wait for a provider's key status; past it, the provider decides. */
 const KEY_STATUS_TIMEOUT_MS = 10_000;
+/** Repeats of a key status check that got no answer, while its source is on. */
+const KEY_STATUS_RETRY_LIMIT = 5;
+const KEY_STATUS_RETRY_MS = 5000;
 /** Re-measures of a ground not loaded yet (Google 3D), a second apart. */
 const GROUND_RETRY_LIMIT = 5;
 const GROUND_RETRY_MS = 1000;
@@ -210,6 +213,8 @@ export function createStreetLevelLayer({
       status: null,
       /** The status request in flight; overlapping checks share it. */
       statusCheck: null,
+      statusRetry: null,
+      statusRetries: 0,
       /** The error this provider last reported, until it withdraws it. */
       reportedError: null,
     };
@@ -312,12 +317,35 @@ export function createStreetLevelLayer({
       notify();
     })().finally(() => {
       entry.statusCheck = null;
+      retryStatus(entry);
     });
     return entry.statusCheck;
   }
 
+  /**
+   * No answer is not "no key": a slow start or a dropped connection would
+   * otherwise read KEY REQUIRED until the source is switched off and on.
+   */
+  function retryStatus(entry) {
+    const { status } = entry;
+    if (status?.configured === true || (status && !status.unanswered)) return;
+    if (!state.enabled || !entry.on) return;
+    if (entry.statusRetries >= KEY_STATUS_RETRY_LIMIT) return;
+    entry.statusRetries += 1;
+    entry.statusRetry = setTimeout(
+      () => checkStatus(entry),
+      KEY_STATUS_RETRY_MS,
+    );
+  }
+
+  function cancelStatusRetry(entry) {
+    clearTimeout(entry.statusRetry);
+    entry.statusRetries = 0;
+  }
+
   function activate(entry) {
     if (!state.viewer) return;
+    cancelStatusRetry(entry);
     entry.instance.activate(state.viewer);
     // Without a known key, a switch-on asks again: the server may be back,
     // or have a key now.
@@ -329,6 +357,7 @@ export function createStreetLevelLayer({
   const heldViewers = new Map();
 
   function deactivate(entry) {
+    cancelStatusRetry(entry);
     if (cardPhotoRequest?.providerId === entry.def.id) releaseCardPhotoOwner();
     if (!heldViewers.has(entry.def.id)) parts.viewerHost.unmount(entry.def.id);
     entry.instance.deactivate();
@@ -1154,7 +1183,10 @@ export function createStreetLevelLayer({
       cancelGroundRetry();
       parts.viewerHost.unmount();
       parts.photos.clear();
-      for (const entry of state.providers.values()) entry.instance.deactivate();
+      for (const entry of state.providers.values()) {
+        cancelStatusRetry(entry);
+        entry.instance.deactivate();
+      }
       syncGroundClickReady();
       parts.credits.hideAll();
       parts.selection.uninstall();

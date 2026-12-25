@@ -142,7 +142,7 @@ test('a status the server never answers falls back to the bundled token once the
   const controller = new AbortController();
   const status = instance.status({ signal: controller.signal });
   controller.abort(new Error('timed out'));
-  assert.deepEqual(await status, { configured: false });
+  assert.deepEqual(await status, { configured: false, unanswered: true });
   assert.equal(instance.coverageStats().keyRequired, true);
 });
 

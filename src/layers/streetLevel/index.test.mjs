@@ -171,6 +171,76 @@ test('a key status that never answers gives up, so the next switch-on asks again
   assert.equal(asked, 2, 'asked again, not stuck on the first');
 });
 
+/** A layer switched on while its first key check is still out, on test timers. */
+async function layerWithOpenCheck(t) {
+  const checks = [];
+  const source = fakeMapillarySource({
+    hasToken: () => false,
+    getStatus: () => {
+      const check = deferred();
+      checks.push(check);
+      return check.promise;
+    },
+  });
+  const started = await startLayer(t, { source, view: true });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  return {
+    ...started,
+    checks,
+    async fail() {
+      checks.at(-1).reject(new Error('timed out'));
+      await flush();
+    },
+    async answer(configured) {
+      checks.at(-1).resolve({ configured });
+      await flush();
+    },
+    async wait(ms) {
+      t.mock.timers.tick(ms);
+      await flush();
+    },
+  };
+}
+
+test('a key status that failed is asked again while the layer stays on', async (t) => {
+  const { layer, source, checks, fail, answer, wait } =
+    await layerWithOpenCheck(t);
+  await fail();
+  assert.equal(checks.length, 1, 'not at once');
+  await wait(5000);
+  assert.equal(checks.length, 2, 'asked again without a switch');
+  await answer(true);
+  assert.equal(layer.getUIState().keyRequired, false);
+  assert.ok(source.calls.tiles.length > 0, 'coverage loads');
+  await wait(60_000);
+  assert.equal(checks.length, 2, 'a known key is not asked again');
+});
+
+test('a server that answers there is no key is not asked again', async (t) => {
+  const { checks, answer, wait } = await layerWithOpenCheck(t);
+  await answer(false);
+  await wait(60_000);
+  assert.equal(checks.length, 1);
+});
+
+test('a key status that keeps failing is asked again only so often', async (t) => {
+  const { checks, fail, wait } = await layerWithOpenCheck(t);
+  for (let i = 0; i < 10; i++) {
+    await fail();
+    await wait(5000);
+  }
+  assert.equal(checks.length, 6, 'the first check and five more');
+});
+
+test('a layer switched off asks for no key status', async (t) => {
+  const { layer, checks, fail, wait } = await layerWithOpenCheck(t);
+  await fail();
+  layer.disable();
+  await wait(60_000);
+  assert.equal(checks.length, 1);
+});
+
 test('a rejected key gates the layer as KEY REJECTED until it goes off', async (t) => {
   const rejected = Object.assign(new Error('Mapillary rejected the token'), {
     keyRejected: true,

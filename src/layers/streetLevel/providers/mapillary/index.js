@@ -137,14 +137,16 @@ export function createMapillaryProvider({ source, photoViewer = null }) {
         /** Coverage waits for the answer: no tile requests without a key. */
         async status({ signal } = {}) {
           let configured;
+          let unanswered = false;
           try {
             configured =
               (await source.getStatus({ signal }))?.configured === true;
           } catch {
             configured = source.hasToken?.() === true;
+            unanswered = true;
           }
           parts.coverage.setKeyStatus(configured);
-          return { configured };
+          return { configured, ...(unanswered && { unanswered }) };
         },
 
         init(viewer) {
