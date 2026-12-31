@@ -7,6 +7,7 @@ import { localMcpPlugin } from '../mcp/plugin.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { conformanceReferencesPlugin } from './conformance-references.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
+import { requestGuardPlugin } from './request-guard.js';
 import { standaloneVoiceTools } from './voiceTools.js';
 import { unwatchedRuntimeDirsPlugin } from './unwatched-cache.js';
 
@@ -41,6 +42,8 @@ export function standaloneConfig(
   const tools = standaloneVoiceTools();
   return createBrowserViteConfig({
     plugins: [
+      // Before the providers, so it wraps every route they mount.
+      requestGuardPlugin(),
       ...localProviderPlugins({
         realtime: { tools },
         gemini: { tools },

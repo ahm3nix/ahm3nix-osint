@@ -14,6 +14,7 @@ import {
   readResponseBytesCapped,
   readResponseTextCapped,
 } from '../sources/httpBody.js';
+import { xmlBlocks } from '../sources/xmlBlocks.js';
 
 /** Footer bytes read first; small files' metadata fits in one request. */
 const FOOTER_FETCH_BYTES = 16 * 1024;
@@ -140,14 +141,12 @@ export async function listPartitions(entry, { fetchImpl, signal }) {
       MAX_LIST_PAGE_BYTES,
       signal,
     );
-    for (const match of xml.matchAll(
-      /<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g,
-    )) {
-      const size = Number(match[2]);
-      if (!match[1].endsWith('.parquet') || !Number.isSafeInteger(size))
-        continue;
+    for (const { body } of xmlBlocks(xml, /<Contents>/g, /<\/Contents>/g)) {
+      const key = /<Key>([^<]+)<\/Key>/.exec(body)?.[1];
+      const size = Number(/<Size>(\d+)<\/Size>/.exec(body)?.[1]);
+      if (!key?.endsWith('.parquet') || !Number.isSafeInteger(size)) continue;
       if (size <= 0) continue;
-      objects.push({ key: match[1], size });
+      objects.push({ key, size });
       if (objects.length >= MAX_LISTED_KEYS) return objects;
     }
     token = /<NextContinuationToken>([^<]+)<\/NextContinuationToken>/.exec(

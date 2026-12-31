@@ -500,7 +500,8 @@ export function newestAisPositionAt(rows) {
 
 function stringValue(value) {
   if (value === undefined || value === null) return '';
-  return String(value).trim();
+  // AIS names and destinations are at most 20 characters.
+  return String(value).slice(0, 200).trim();
 }
 
 // AIS uses zero for unavailable ship type and IMO, not as a replacement value.

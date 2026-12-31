@@ -664,6 +664,8 @@ export const CCTV_SOURCE_CACHE_MS = 15 * 60 * 1000;
  * pending forever — a hung fetch aborts, the loader returns [], and
  * serve-stale/other packs take over. */
 export const CCTV_SOURCE_FETCH_TIMEOUT_MS = 15 * 1000;
+/** Largest camera list read into memory; a body past this is refused. */
+export const CCTV_CATALOG_MAX_BYTES = 32 * 1024 * 1024;
 /** Tarktee's two DATEX feeds (120 and 160 KB) answered in 2 to 16.6 s across
  * ten requests on 2026-10-18, so the shared 15 s timeout dropped the Estonian
  * pack on about a third of loads. Both must arrive for any camera to load. */

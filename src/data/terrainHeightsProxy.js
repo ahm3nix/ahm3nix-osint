@@ -2,6 +2,11 @@
 // Kept free of Vite/Node middleware state so cache reconstruction and retry
 // behavior can be exercised by the offline node:test suite.
 
+import { readResponseJsonCapped } from '../sources/httpBody.js';
+
+/** A batch's heights are a few kilobytes; a body past this is refused. */
+const TERRAIN_MAX_RESPONSE_BYTES = 1024 * 1024;
+
 /** Decimal precision used by the terrain client when serializing lon/lat. */
 const TERRAIN_POINT_PRECISION = 5;
 
@@ -153,7 +158,10 @@ export async function fetchTerrainChunkWithRetry(
         error.retryAfter = res.headers?.get?.('retry-after') ?? null;
         throw error;
       }
-      const json = await res.json();
+      const json = await readResponseJsonCapped(
+        res,
+        TERRAIN_MAX_RESPONSE_BYTES,
+      );
       if (!Array.isArray(json?.results)) {
         const error = new Error(
           'malformed upstream response (no results array)',

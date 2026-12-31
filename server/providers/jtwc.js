@@ -37,6 +37,9 @@ function invalid(what) {
   return new Error(`invalid_jtwc_data: ${what}`);
 }
 
+/** Storms read per update; the basins never have this many at once. */
+const MAX_STORMS = 32;
+
 /** Storm product prefixes (`sh0427`) the feed lists, in feed order. */
 export function parseJtwcFeed(feed) {
   if (typeof feed !== 'string' || !feed.includes('<rss')) throw invalid('feed');
@@ -60,7 +63,7 @@ export function parseJtwcFeed(feed) {
     for (const prefix of found)
       if (!prefixes.includes(prefix)) prefixes.push(prefix);
   }
-  return prefixes;
+  return prefixes.slice(0, MAX_STORMS);
 }
 
 /** `sh0427` is ATCF `sh042027` (the season year). */
@@ -142,7 +145,7 @@ function titleCase(name) {
 export function parseJtwcWarning(prefix, text) {
   const id = jtwcStormId(prefix);
   if (typeof text !== 'string') throw invalid('tcw');
-  const lines = text.split(/\r?\n/).map((line) => line.replace(/\s+$/, ''));
+  const lines = text.split(/\r?\n/).map((line) => line.trimEnd());
   const dtg = lines[0]?.split(/\s+/)[2];
   const headerAt = lines.findIndex((line) => /^\d{10}\s/.test(line));
   if (headerAt < 0 || !dtg) throw invalid('tcw header');
@@ -315,7 +318,7 @@ export function parseJtwcKml(kml) {
     for (const polygonPart of placemark.split('<Polygon').slice(1)) {
       const polygon = polygonPart.split('</Polygon>')[0];
       const rings = [
-        ...polygon.matchAll(/<coordinates>([\s\S]*?)<\/coordinates>/g),
+        ...polygon.matchAll(/<coordinates>([^<]*)<\/coordinates>/g),
       ]
         .map((match) => ring(match[1]))
         .filter(Boolean);

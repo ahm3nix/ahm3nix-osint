@@ -1,4 +1,5 @@
 [
+  "src/sources/xmlBlocks.js",
   "src/tooling/blenderCamera.test.mjs",
   "src/tooling/blenderCameraCli.test.mjs",
   "tools/export-blender-camera.mjs",
@@ -88,6 +89,7 @@
   "scripts/qa-application.mjs",
   "scripts/qa-voice-auth.mjs",
   "scripts/qa-voice-auth-focus.mjs",
+  "server/providers/common/hostileFeeds.test.mjs",
   "server/providers/openai/codexOauthRealtime.test.mjs",
   "src/voice/cloudVoiceAuth.test.mjs",
   "src/voice/gevActions.test.mjs",
@@ -180,6 +182,8 @@
   "server/providers/radio/transport.js",
   "src/tooling/mediaProviders.test.mjs",
   "server/standalone/api-not-found.js",
+  "server/standalone/request-guard.js",
+  "server/standalone/requestGuard.test.mjs",
   "src/tooling/previewServing.test.mjs",
   "server/providers/common/request.js",
   "server/providers/common/source-root.js",

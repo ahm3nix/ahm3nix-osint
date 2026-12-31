@@ -5,6 +5,7 @@
  * their Instagram, X, TikTok and YouTube accounts. No network, no DOM.
  * @module layers/countryMedia/model
  */
+import { firstXmlBlock, xmlBlocks } from '../../sources/xmlBlocks.js';
 
 /** Headlines kept per country. */
 export const NEWS_ITEM_LIMIT = 20;
@@ -157,10 +158,15 @@ function decodeText(raw) {
     .trim();
 }
 
+/** Longest feed field read; a title or link is far shorter. */
+const MAX_FIELD_CHARS = 8192;
+
 const tag = (xml, name) =>
-  new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i').exec(
+  firstXmlBlock(
     xml,
-  )?.[1];
+    new RegExp(`<${name}(?:\\s[^<>]*)?>`, 'gi'),
+    new RegExp(`</${name}>`, 'gi'),
+  )?.slice(0, MAX_FIELD_CHARS);
 
 function httpUrl(text) {
   try {
@@ -186,9 +192,12 @@ function httpUrl(text) {
 export function parseNewsRss(xml, limit = NEWS_ITEM_LIMIT) {
   if (typeof xml !== 'string') return [];
   const out = [];
-  for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)) {
+  for (const { body } of xmlBlocks(
+    xml,
+    /<item(?:\s[^<>]*)?>/gi,
+    /<\/item>/gi,
+  )) {
     if (out.length >= limit) break;
-    const body = match[1];
     let title = decodeText(tag(body, 'title'));
     const url = httpUrl(decodeText(tag(body, 'link')));
     if (!title || !url) continue;

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { once } from 'node:events';
+import { mkdtemp, open, readdir, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -260,7 +262,7 @@ test('routes: unknown paths and methods are refused without contacting GitHub', 
       return Promise.resolve(false);
     },
     catalog: () => ({ commit: sha('1'), products: [] }),
-    file: async () => null,
+    open: async () => null,
     subscribe: () => () => {},
     subscribers: () => 0,
   };
@@ -292,3 +294,45 @@ test('routes: unknown paths and methods are refused without contacting GitHub', 
   assert.equal(JSON.parse(catalog.body).commit, sha('1'));
   assert.equal(started, 2);
 });
+
+test('a file is streamed whole, and its handle closes when a reader leaves', () =>
+  withCache(async (cacheDir) => {
+    const target = path.join(cacheDir, 'big.kmz');
+    const bytes = Buffer.alloc(8 * 1024 * 1024, 7);
+    await writeFile(target, bytes);
+    const closed = [];
+    const watcher = {
+      start: () => Promise.resolve(false),
+      catalog: () => ({ commit: sha('1'), products: [] }),
+      open: async () => {
+        const handle = await open(target);
+        closed.push(once(handle, 'close'));
+        return { product: { version: sha('a') }, handle };
+      },
+      subscribe: () => () => {},
+      subscribers: () => 0,
+    };
+    let handler;
+    ghostMapsProxy({ watcher }).configureServer({
+      middlewares: { use: (_route, fn) => (handler = fn) },
+    });
+    const server = createServer((req, res) => void handler(req, res));
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const url = `http://127.0.0.1:${server.address().port}/file/cip`;
+    try {
+      const whole = await fetch(`${url}?v=${sha('a')}`);
+      assert.equal(whole.headers.get('content-length'), String(bytes.length));
+      assert.match(whole.headers.get('cache-control'), /immutable/);
+      assert.ok(bytes.equals(Buffer.from(await whole.arrayBuffer())));
+      await closed[0];
+
+      const left = await fetch(url);
+      await left.body.cancel();
+      await closed[1];
+      assert.equal((await fetch(url, { method: 'POST' })).status, 405);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  }));

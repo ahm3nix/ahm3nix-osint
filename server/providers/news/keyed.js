@@ -642,10 +642,12 @@ export function createKeyedNews({
       await firstAnswer(inFlight.get('gdelt'));
     if (!current()) return { failed: true };
     const dayAgo = new Date(now() - DAY_MS).toISOString();
+    // A report dated ahead of the clock would stay first and never expire.
+    const soon = new Date(now() + 90 * 60_000).toISOString();
     // Exports are read in parallel, so reports of one time arrive in any
     // order: the most mentioned comes first, then by id.
     const reports = [...gdelt.reports.values()]
-      .filter((r) => r.publishedAt >= dayAgo)
+      .filter((r) => r.publishedAt >= dayAgo && r.publishedAt <= soon)
       .sort(
         (a, b) =>
           b.publishedAt.localeCompare(a.publishedAt) ||

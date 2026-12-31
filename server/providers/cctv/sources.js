@@ -82,6 +82,7 @@ import {
   DEFAULT_HK_MAX_SOURCES,
   HK_ANCHORS,
   HK_MAX_CATALOG_BYTES,
+  CCTV_CATALOG_MAX_BYTES,
   CCTV_SOURCE_FETCH_TIMEOUT_MS,
   DELDOT_CCTV_URL,
   DEFAULT_DELDOT_MAX_SOURCES,
@@ -172,6 +173,7 @@ import {
   pinnedCameraUrl,
 } from './normalize.js';
 import { directionToHeading } from '../../../src/data/directionText.js';
+import { xmlBlocks } from '../../../src/sources/xmlBlocks.js';
 import { readCatalogsTogether } from './catalogPair.js';
 import {
   readResponseBytesCapped,
@@ -199,7 +201,7 @@ export async function loadAustinSourcesFromOpenData() {
       console.warn('[CCTV] Austin source download failed:', resp.status);
       return [];
     }
-    const payload = await resp.json();
+    const payload = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     const columns = Array.isArray(payload?.meta?.view?.columns)
       ? payload.meta.view.columns
       : [];
@@ -308,7 +310,10 @@ export async function loadCaltransSourcesFromOpenData() {
         signal: AbortSignal.timeout(CCTV_SOURCE_FETCH_TIMEOUT_MS),
       });
       if (!resp.ok) throw new Error(`D${district} HTTP ${resp.status}`);
-      const payload = await resp.json();
+      const payload = await readResponseJsonCapped(
+        resp,
+        CCTV_CATALOG_MAX_BYTES,
+      );
       const rows = Array.isArray(payload?.data) ? payload.data : [];
       return { district, rows };
     }),
@@ -429,7 +434,7 @@ export async function loadTflSourcesFromOpenData() {
       console.warn('[CCTV] TfL JamCam download failed:', resp.status);
       return [];
     }
-    const places = await resp.json();
+    const places = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     if (!Array.isArray(places)) return [];
 
     const cameras = [];
@@ -625,7 +630,7 @@ export async function loadOntarioSourcesFromOpenData(
       await resp.body?.cancel().catch(() => {});
       return [];
     }
-    const rows = await resp.json();
+    const rows = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     if (!Array.isArray(rows)) return [];
 
     const cameras = [];
@@ -753,7 +758,7 @@ export async function loadFintrafficSourcesFromOpenData() {
       console.warn('[CCTV] Fintraffic station download failed:', resp.status);
       return [];
     }
-    const payload = await resp.json();
+    const payload = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     const features = Array.isArray(payload?.features) ? payload.features : [];
     if (!features.length) return [];
 
@@ -894,7 +899,7 @@ export async function loadDriveBcSourcesFromOpenData() {
       console.warn('[CCTV] DriveBC camera download failed:', resp.status);
       return [];
     }
-    const rows = await resp.json();
+    const rows = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     if (!Array.isArray(rows)) return [];
 
     const cameras = [];
@@ -1090,7 +1095,10 @@ export async function loadTxdotSourcesFromOpenData() {
         signal: AbortSignal.timeout(CCTV_SOURCE_FETCH_TIMEOUT_MS),
       });
       if (!resp.ok) throw new Error(`${district} HTTP ${resp.status}`);
-      return { district, payload: await resp.json() };
+      return {
+        district,
+        payload: await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES),
+      };
     }),
   );
 
@@ -1239,12 +1247,12 @@ export function loadTallinnSourcesFromCatalog({
  */
 export function parseTarkteeDatexLocations(xml) {
   const out = new Map();
-  const blockRe =
-    /<predefinedLocation\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/predefinedLocation>/g;
-  let match;
-  while ((match = blockRe.exec(String(xml || ''))) !== null) {
-    const id = match[1];
-    const body = match[2];
+  for (const { body, open } of xmlBlocks(
+    String(xml || ''),
+    /<predefinedLocation\s+id="([^"<>]+)"[^<>]*>/g,
+    /<\/predefinedLocation>/g,
+  )) {
+    const id = open[1];
     // Skip the group container (no coordinates of its own).
     const latMatch = /<latitude>\s*(-?\d+(?:\.\d+)?)\s*<\/latitude>/i.exec(
       body,
@@ -1256,7 +1264,7 @@ export function parseTarkteeDatexLocations(xml) {
     const lat = toFiniteNumber(latMatch[1]);
     const lon = toFiniteNumber(lonMatch[1]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
-    const nameMatch = /<value\b[^>]*>\s*([^<]+?)\s*<\/value>/i.exec(body);
+    const nameMatch = /<value\b[^<>]*>([^<]+)<\/value>/i.exec(body);
     const name = nameMatch ? nameMatch[1].trim() : id;
     out.set(id, { name, lat, lon });
   }
@@ -1271,12 +1279,13 @@ export function parseTarkteeDatexLocations(xml) {
  */
 export function parseTarkteeDatexImages(xml) {
   const out = new Map();
-  const blockRe = /<trafficView\b[^>]*>([\s\S]*?)<\/trafficView>/g;
-  let match;
-  while ((match = blockRe.exec(String(xml || ''))) !== null) {
-    const body = match[1];
+  for (const { body } of xmlBlocks(
+    String(xml || ''),
+    /<trafficView\b[^<>]*>/g,
+    /<\/trafficView>/g,
+  )) {
     const refMatch =
-      /<linearPredefinedLocationReference\b[^>]*\bid="([^"]+)"/i.exec(body);
+      /<linearPredefinedLocationReference\b[^<>]*\bid="([^"<>]+)"/i.exec(body);
     const urlMatch = /<urlLinkAddress>\s*([^<\s]+)\s*<\/urlLinkAddress>/i.exec(
       body,
     );
@@ -1528,7 +1537,7 @@ export async function loadNswSourcesFromOpenData() {
       console.warn('[CCTV] NSW camera download failed:', resp.status);
       return [];
     }
-    const body = await resp.json();
+    const body = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     const features = Array.isArray(body?.features) ? body.features : [];
     const cameras = features.map(nswCameraToSource).filter(Boolean);
     const maxRaw = Number(
@@ -1755,20 +1764,20 @@ export async function loadCalgarySourcesFromOpenData() {
  */
 export function parseCataloniaXml(xml) {
   const out = [];
-  const blockRe = /<gml:featureMember>([\s\S]*?)<\/gml:featureMember>/g;
   const tag = (block, name) => {
     const match = new RegExp(`<cite:${name}>([^<]*)<\\/cite:${name}>`).exec(
       block,
     );
     return match ? decodeNumericEntities(match[1]) : '';
   };
-  let match;
-  while ((match = blockRe.exec(String(xml || ''))) !== null) {
-    const block = match[1];
+  for (const { body: block } of xmlBlocks(
+    String(xml || ''),
+    /<gml:featureMember>/g,
+    /<\/gml:featureMember>/g,
+  )) {
     const fidMatch = /<cite:cameres\s+fid="([^"]+)"/.exec(block);
-    const coordsMatch = /<gml:coordinates[^>]*>([^<]+)<\/gml:coordinates>/.exec(
-      block,
-    );
+    const coordsMatch =
+      /<gml:coordinates[^<>]*>([^<]+)<\/gml:coordinates>/.exec(block);
     if (!fidMatch || !coordsMatch) continue;
     const [lonRaw, latRaw] = coordsMatch[1].split(',');
     out.push({
@@ -2176,7 +2185,7 @@ export async function loadIcelandSourcesFromOpenData() {
  * @returns {string}
  */
 function hkXmlTag(body, tag) {
-  const match = new RegExp(`<${tag}>\\s*([^<]*?)\\s*</${tag}>`, 'i').exec(
+  const match = new RegExp(`<${tag}>([^<]*)</${tag}>`, 'i').exec(
     String(body || ''),
   );
   return match ? match[1].trim() : '';
@@ -2193,10 +2202,11 @@ function hkXmlTag(body, tag) {
  */
 export function parseHkCameraLocationsXml(xml) {
   const rows = [];
-  const blockRe = /<image>([\s\S]*?)<\/image>/gi;
-  let match;
-  while ((match = blockRe.exec(String(xml || ''))) !== null) {
-    const body = match[1];
+  for (const { body } of xmlBlocks(
+    String(xml || ''),
+    /<image>/gi,
+    /<\/image>/gi,
+  )) {
     rows.push({
       key: hkXmlTag(body, 'key'),
       region: hkXmlTag(body, 'region'),

@@ -208,6 +208,11 @@ export function createBrowserViteConfig({
           '**/ENVIRONMENT',
           '**/.gev-logs/**',
           '**/.gev-cache/**',
+          // Local logs, reports and tool settings (see .gitignore).
+          // Root-anchored: a checkout may itself sit inside such a folder.
+          `${REPO_ROOT_GLOB}/.runtime/**`,
+          `${REPO_ROOT_GLOB}/.claude/**`,
+          `${REPO_ROOT_GLOB}/.playwright-mcp/**`,
           // Root-anchored: a bare '**/dist/**' would also deny every
           // dependency's own dist/ (e.g. node_modules/vite/dist/client),
           // breaking /@vite/client and other dev-client assets.

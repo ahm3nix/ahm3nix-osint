@@ -232,6 +232,10 @@ test('routes the panel never loads are refused in any case or encoding', async (
     '/API/REALTIME/token',
     '/api/openai/hud-summary',
     '/api/%4fpenai/hud-summary',
+    '/api/gemini/token',
+    '/api/Gemini/chat',
+    '/.env',
+    '/%2eenv?raw',
     '/mcp',
     '/MCP',
     // A dot after a mounted route still reaches it.

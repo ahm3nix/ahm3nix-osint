@@ -1,4 +1,6 @@
+import { readResponseJsonCapped } from '../common/http.js';
 import {
+  CCTV_CATALOG_MAX_BYTES,
   CCTV_SOURCE_FETCH_TIMEOUT_MS,
   DEFAULT_OTTAWA_MAX_SOURCES,
   OTTAWA_ANCHORS,
@@ -115,7 +117,7 @@ export async function loadOttawaSourcesFromOpenData(
       console.warn('[CCTV] Ottawa camera download failed:', resp.status);
       return [];
     }
-    const payload = await resp.json();
+    const payload = await readResponseJsonCapped(resp, CCTV_CATALOG_MAX_BYTES);
     const rows = Array.isArray(payload?.cameras) ? payload.cameras : null;
     if (!rows) return [];
 

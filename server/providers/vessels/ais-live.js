@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { createAisStreamAdapter } from './ais-stream-adapter.js';
+import {
+  AIS_MAX_FRAME_BYTES,
+  createAisStreamAdapter,
+} from './ais-stream-adapter.js';
 import { parseSilenceTimeoutEnv } from './ais-watchdog.js';
 import { clampInt } from '../common/query.js';
 import {
@@ -66,6 +69,8 @@ let _aisWatchdogPolicy = null;
 let _aisStreamTickTimer = null;
 /** Set by dispose so the next ensure() re-derives budgets from a reloaded .env. */
 let _aisNeedsRearm = false;
+/** How long the socket may take to open before it counts as failed. */
+const AIS_HANDSHAKE_TIMEOUT_MS = 15_000;
 /** @type {Function|null|undefined} `ws` constructor; null = unavailable, undefined = not yet probed. */
 let _aisWebSocketImpl;
 
@@ -268,7 +273,12 @@ function aisAdapter() {
     createSocket: (url) => {
       const WebSocketCtor = aisWebSocketImpl();
       if (!WebSocketCtor) throw new Error('ws transport unavailable');
-      return new WebSocketCtor(url);
+      // `ws` buffers a whole frame before handing it over, up to 100 MiB by
+      // default: the frame cap applies on the socket, not only after it.
+      return new WebSocketCtor(url, {
+        maxPayload: AIS_MAX_FRAME_BYTES,
+        handshakeTimeout: AIS_HANDSHAKE_TIMEOUT_MS,
+      });
     },
     resolveUrl: () => aisWatchdogPolicy().url,
     buildSubscription: () => {

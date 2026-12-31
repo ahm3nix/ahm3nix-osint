@@ -119,8 +119,8 @@ sha256_check() {
 }
 
 download() {
-  # curl handles both https:// and file:// URLs.
-  curl -fsSL -o "$2" "$1"
+  # curl handles both https:// and file:// URLs; a redirect must stay on https.
+  curl -fsSL --proto '=https,file' --proto-redir '=https' --connect-timeout 20 -o "$2" "$1"
 }
 
 install_node() {

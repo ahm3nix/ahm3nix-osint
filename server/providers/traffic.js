@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { promises as fsp } from 'node:fs';
 
+import { createDiskPruner, trimMemoryCache } from './common/boundedCache.js';
 import { readResponseBytesCapped } from './common/http.js';
 import {
   isValidTileCoord as isValidTomTomTile,
@@ -68,6 +69,14 @@ export function tomtomProxy() {
   // 200,000/month free tier / 31 days = 6,451. Rounded down for headroom.
   const DEFAULT_DAILY_BUDGET = 6000;
   const MEM_MAX_ENTRIES = 256;
+  const MEM_MAX_BYTES = 64 * 1024 * 1024;
+  // Tiles only: `budget.json` beside them is never pruned.
+  const diskPruner = createDiskPruner({
+    dir: CACHE_DIR,
+    extension: '.pbf',
+    maxEntries: 5000,
+    maxBytes: 256 * 1024 * 1024,
+  });
   const UPSTREAM_TIMEOUT_MS = 15000;
   /** Flow tiles are well under 1 MB; this bounds a runaway body, not a budget. */
   const TOMTOM_TILE_MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
@@ -184,6 +193,7 @@ export function tomtomProxy() {
     try {
       await fsp.mkdir(CACHE_DIR, { recursive: true });
       await fsp.writeFile(tilePath(key), buf);
+      diskPruner.schedule();
     } catch (err) {
       console.warn(
         `[tomtom-proxy] tile cache write failed for ${key}:`,
@@ -194,18 +204,23 @@ export function tomtomProxy() {
 
   /** LRU-ish memory insert (Map preserves insertion order; evict the oldest). */
   function memSet(key, entry) {
-    if (!mem.has(key) && mem.size >= MEM_MAX_ENTRIES) {
-      const oldest = mem.keys().next().value;
-      mem.delete(oldest);
-    }
     mem.set(key, entry);
+    trimMemoryCache(mem, {
+      maxEntries: MEM_MAX_ENTRIES,
+      maxBytes: MEM_MAX_BYTES,
+      sizeOf: ({ buf }) => buf.length,
+    });
   }
 
   async function fetchEndpoint(name, z, x, y, key) {
     const { url, headers } = ENDPOINTS[name](z, x, y, key);
     recordUpstreamFetch(); // attempts count — upstream bills the request either way
     const signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
-    const res = await fetch(url, { signal, ...(headers ? { headers } : {}) });
+    const res = await fetch(url, {
+      signal,
+      // A redirect must not carry the key header to another host.
+      ...(headers ? { headers, redirect: 'error' } : {}),
+    });
     if (!res.ok) {
       await res.body?.cancel().catch(() => {});
       throw Object.assign(new Error(`HTTP ${res.status}`), {

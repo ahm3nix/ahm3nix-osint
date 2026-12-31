@@ -5,6 +5,10 @@ import {
   normalizeRegionalArticles,
   recentRegionalArticles,
 } from '../../../src/data/regionalModel.js';
+import { firstXmlBlock, xmlBlocks } from '../../../src/sources/xmlBlocks.js';
+
+/** Longest feed field decoded; a title or link is far shorter. */
+const RSS_FIELD_MAX_CHARS = 8192;
 
 function decodeRssText(value) {
   return String(value || '')
@@ -20,11 +24,12 @@ function decodeRssText(value) {
 }
 
 function rssTag(block, tag) {
-  return decodeRssText(
-    new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i').exec(
-      block,
-    )?.[1] || '',
+  const raw = firstXmlBlock(
+    block,
+    new RegExp(`<${tag}(?:\\s[^<>]*)?>`, 'gi'),
+    new RegExp(`</${tag}>`, 'gi'),
   );
+  return decodeRssText((raw || '').slice(0, RSS_FIELD_MAX_CHARS));
 }
 
 // Feed items read before the window filter; Google returns about 100.
@@ -33,10 +38,11 @@ const RSS_ITEM_CAP = 100;
 function normalizeRssArticles(xml, limit = RSS_ITEM_CAP) {
   const seen = new Set();
   const articles = [];
-  for (const match of String(xml || '').matchAll(
-    /<item>([\s\S]*?)<\/item>/gi,
+  for (const { body: item } of xmlBlocks(
+    String(xml || ''),
+    /<item>/gi,
+    /<\/item>/gi,
   )) {
-    const item = match[1];
     const title = rssTag(item, 'title').slice(0, 180);
     const url = rssTag(item, 'link');
     let parsedUrl;

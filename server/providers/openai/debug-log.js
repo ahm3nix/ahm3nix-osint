@@ -92,7 +92,7 @@ function createDebugLogHandler({
 
   function append(line) {
     const done = queue.then(async () => {
-      await fsp.mkdir(logDir, { recursive: true });
+      await fsp.mkdir(logDir, { recursive: true, mode: 0o700 });
       const size = await fsp.stat(logFile).then(
         (stat) => stat.size,
         () => 0,
@@ -104,7 +104,8 @@ function createDebugLogHandler({
         await fsp.rm(`${logFile}.1`, { force: true });
         await fsp.rename(logFile, `${logFile}.1`);
       }
-      await fsp.appendFile(logFile, line);
+      // Voice diagnostics: readable by this account only.
+      await fsp.appendFile(logFile, line, { mode: 0o600 });
     });
     // The caller still sees its own rejection, but one failed append must not
     // poison the chain for every request queued behind it.

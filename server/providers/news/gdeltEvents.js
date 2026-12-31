@@ -16,6 +16,7 @@
 import { promisify } from 'node:util';
 import { inflateRaw } from 'node:zlib';
 
+import { firstXmlBlock } from '../../../src/sources/xmlBlocks.js';
 import { readResponseBytesCapped } from '../common/http.js';
 import { categorizeText, relevanceOf, severityByRules } from './categorize.js';
 import { UpstreamError, unescapeHtml, webLink } from './upstream.js';
@@ -222,7 +223,7 @@ export function parseEvents(table) {
       violent,
       lat,
       lon,
-      place: f[COL.place].trim() || null,
+      place: f[COL.place].trim().slice(0, MAX_PLACE_CHARS) || null,
       precision,
       mentions: Math.max(1, Number(f[COL.mentions]) || 1),
       addedAt: `${added[1]}-${added[2]}-${added[3]}T${added[4]}:${added[5]}:${added[6]}.000Z`,
@@ -289,6 +290,10 @@ export function withNames(words, places) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Longest title and place name read: feed text goes through patterns. */
+const MAX_TITLE_CHARS = 2000;
+const MAX_PLACE_CHARS = 200;
+
 // A page title's site part: " | The Daily Example", " - Wire Service".
 const SITE_PART = /\s+[|–—-]\s+([^|–—-]{2,60})$/u;
 
@@ -299,7 +304,7 @@ const SITE_PART = /\s+[|–—-]\s+([^|–—-]{2,60})$/u;
  */
 export function cleanTitle(raw) {
   // An agency's tag set on with a bare hyphen ("…attack-Newswire", "…-X").
-  let title = unescapeHtml(raw).replace(
+  let title = unescapeHtml(String(raw).slice(0, MAX_TITLE_CHARS)).replace(
     // After a word in lower case: "Jean-Pierre" keeps its name.
     /(?<=(?:^|\s)\p{Ll}\p{L}*|[\p{N}'")])-\p{Lu}\p{L}{0,15}$/u,
     '',
@@ -325,8 +330,12 @@ export function parseTitles(table, wanted) {
     const f = line.split('\t');
     const url = f[4] && articleLink(f[4]);
     if (!url || !wanted.has(url)) continue;
-    const match = /<PAGE_TITLE>(.*?)<\/PAGE_TITLE>/s.exec(f.at(-1) || '');
-    const title = match && cleanTitle(match[1]);
+    const raw = firstXmlBlock(
+      f.at(-1) || '',
+      /<PAGE_TITLE>/g,
+      /<\/PAGE_TITLE>/g,
+    );
+    const title = raw === undefined ? null : cleanTitle(raw);
     if (title) titles.set(url, title);
   }
   return titles;

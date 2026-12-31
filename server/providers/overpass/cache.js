@@ -1,3 +1,4 @@
+import { createDiskPruner, trimMemoryCache } from '../common/boundedCache.js';
 import { coalesceProxyRequest } from '../common/http.js';
 import { isOverpassBoundaryQuery } from './query.js';
 import {
@@ -6,6 +7,9 @@ import {
   OVERPASS_DISK_DIR,
   OVERPASS_CACHE_MS,
   OVERPASS_CACHE_MAX_ENTRIES,
+  OVERPASS_CACHE_MAX_CHARS,
+  OVERPASS_DISK_MAX_BYTES,
+  OVERPASS_DISK_MAX_ENTRIES,
   cachedByConfiguredUpstream,
 } from './constants.js';
 import path from 'node:path';
@@ -61,6 +65,13 @@ async function readOverpassDisk(cacheKey, maxAgeMs) {
   }
 }
 
+// No age limit: an old answer still serves while every upstream is down.
+const diskPruner = createDiskPruner({
+  dir: OVERPASS_DISK_DIR,
+  maxEntries: OVERPASS_DISK_MAX_ENTRIES,
+  maxBytes: OVERPASS_DISK_MAX_BYTES,
+});
+
 /** Fire-and-forget disk write for a successful Overpass payload. */
 function writeOverpassDisk(cacheKey, payload) {
   fsp
@@ -68,6 +79,7 @@ function writeOverpassDisk(cacheKey, payload) {
     .then(() =>
       fsp.writeFile(overpassDiskPath(cacheKey), JSON.stringify(payload)),
     )
+    .then(() => diskPruner.schedule())
     .catch((err) =>
       console.warn(
         '[Overpass Proxy] disk cache write failed:',
@@ -139,13 +151,13 @@ async function readStaleOverpass(cacheKey) {
     : readOverpassDisk(cacheKey, Infinity);
 }
 
-/** Evict oldest Overpass cache entries until size is within the cap. */
+/** Evict oldest Overpass cache entries until count and size are within the caps. */
 function trimOverpassCache() {
-  while (_overpassCache.size > OVERPASS_CACHE_MAX_ENTRIES) {
-    const oldestKey = _overpassCache.keys().next().value;
-    if (!oldestKey) break;
-    _overpassCache.delete(oldestKey);
-  }
+  trimMemoryCache(_overpassCache, {
+    maxEntries: OVERPASS_CACHE_MAX_ENTRIES,
+    maxBytes: OVERPASS_CACHE_MAX_CHARS,
+    sizeOf: (entry) => entry?.body?.length || 0,
+  });
 }
 
 export {

@@ -22,7 +22,7 @@ export const TILE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Trimmed tiles are ~80 KB: a dozen 9-tile views, well under 100 MB. */
 export const TILE_MEMORY_MAX_TILES = 120;
 /** A trimmed tile is ~80 KB; a body this big failed to trim and is not kept. */
-export const TILE_MEMORY_MAX_TILE_BYTES = 4 * 1024 * 1024;
+export const TILE_MEMORY_MAX_TILE_BYTES = 1024 * 1024;
 /** The longest upstream Retry-After honoured, in seconds. */
 export const MAX_RETRY_AFTER_SEC = 600;
 

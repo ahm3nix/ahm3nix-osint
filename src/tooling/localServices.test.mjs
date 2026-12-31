@@ -769,6 +769,8 @@ test('debug logging resolves each supplied application directory independently',
       '.gev-logs/realtime-conversations.jsonl',
     );
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).marker, marker);
+    if (process.platform !== 'win32')
+      assert.equal(statSync(file).mode & 0o777, 0o600);
   }
 });
 

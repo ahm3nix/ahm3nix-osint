@@ -78,17 +78,36 @@ test('429 retry honors Retry-After before the next attempt', async () => {
           },
         };
       }
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ results: [result('recovered', 88)] }),
-      };
+      return Response.json({ results: [result('recovered', 88)] });
     },
   });
 
   assert.equal(attempts, 2);
   assert.deepEqual(sleeps, [3000]);
   assert.equal(results[0].id, 'recovered');
+});
+
+test('an oversized answer is refused, not read whole', async () => {
+  const chunk = new Uint8Array(256 * 1024).fill(32);
+  let pulled = 0;
+  await assert.rejects(
+    fetchTerrainChunkWithRetry([[1, 1]], {
+      retryBudgetMs: 0,
+      makeSignal: () => undefined,
+      sleep: async () => {},
+      fetchImpl: async () =>
+        new Response(
+          new ReadableStream({
+            pull(controller) {
+              pulled += 1;
+              if (pulled > 400) controller.close();
+              else controller.enqueue(chunk);
+            },
+          }),
+        ),
+    }),
+  );
+  assert.ok(pulled < 40, `read ${pulled} chunks`);
 });
 
 test('a Retry-After longer than the retry budget ends the retries without sleeping', async () => {

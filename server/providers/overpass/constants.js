@@ -121,6 +121,11 @@ const OVERPASS_TIMEOUT_MS = 22000;
 /** Max entries in the Overpass response cache (LRU-like, oldest evicted first). */
 const OVERPASS_CACHE_MAX_ENTRIES = 120;
 
+/** Most response text held in memory, and most kept on disk. */
+const OVERPASS_CACHE_MAX_CHARS = 64 * 1024 * 1024;
+const OVERPASS_DISK_MAX_BYTES = 512 * 1024 * 1024;
+const OVERPASS_DISK_MAX_ENTRIES = 2000;
+
 // --- Abuse guards shared by the Overpass + route proxies --------------------
 /** Max accepted POST body for the Overpass proxy (Overpass QL queries are tiny). */
 const OVERPASS_MAX_BODY_BYTES = 24 * 1024;
@@ -192,6 +197,9 @@ export {
   OVERPASS_DISK_DIR,
   OVERPASS_CACHE_MS,
   OVERPASS_CACHE_MAX_ENTRIES,
+  OVERPASS_CACHE_MAX_CHARS,
+  OVERPASS_DISK_MAX_BYTES,
+  OVERPASS_DISK_MAX_ENTRIES,
   OVERPASS_MAX_BODY_BYTES,
   OVERPASS_MAX_CONCURRENT,
   OVERPASS_MAX_AROUND_M,

@@ -29,11 +29,11 @@ const METHODS = new Set(['GET', 'HEAD', 'POST']);
 // regard to case, and with a mounted route also matching when a dot follows
 // it (`/mcp.json` reaches `/mcp`). Provider Settings, which only the app's own
 // page may use; credential and model endpoints; the MCP server itself; and
-// the development server's internal routes.
+// the development server's internal routes and dotfiles.
 const REFUSED_PATHS = [
-  /^\/api\/(?:setup|realtime|openai)(?:[/.]|$)/i,
+  /^\/api\/(?:setup|realtime|openai|gemini)(?:[/.]|$)/i,
   /^\/mcp(?:[/.]|$)/i,
-  /^\/(?:@|__)/,
+  /^\/(?:@|__|\.)/,
 ];
 const FORWARDED_REQUEST_HEADERS = ['accept', 'content-type'];
 const DROPPED_RESPONSE_HEADERS = new Set([

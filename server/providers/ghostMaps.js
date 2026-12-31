@@ -1,5 +1,6 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import {
   GHOSTMAPS_MAX_FILE_BYTES,
   GHOSTMAPS_REPO,
@@ -292,15 +293,16 @@ export function createGhostMapsWatcher({
   }
 
   /**
-   * The bytes of one product's current edition, from disk or a commit-pinned
-   * download. Only catalog paths are ever fetched.
+   * One product's current edition as an open file, from disk or a
+   * commit-pinned download. Only catalog paths are ever fetched. The caller
+   * closes the handle; an open one outlives a prune of its file.
    */
-  async function file(id) {
+  async function open(id) {
     const product = state.products.find((p) => p.id === id);
     if (!product) return null;
     const target = path.join(cacheDir, 'files', `${product.version}.kmz`);
     try {
-      return { product, bytes: await fsp.readFile(target) };
+      return { product, handle: await fsp.open(target) };
     } catch {
       /* not cached yet */
     }
@@ -321,11 +323,22 @@ export function createGhostMapsWatcher({
         await fsp.writeFile(temp, bytes);
         await fsp.rename(temp, target);
         await pruneFiles();
-        return bytes;
       })().finally(() => downloads.delete(product.version));
       downloads.set(product.version, pending);
     }
-    return { product, bytes: await pending };
+    await pending;
+    return { product, handle: await fsp.open(target) };
+  }
+
+  /** The bytes of one product's current edition. */
+  async function file(id) {
+    const found = await open(id);
+    if (!found) return null;
+    try {
+      return { product: found.product, bytes: await found.handle.readFile() };
+    } finally {
+      await found.handle.close();
+    }
   }
 
   /** Keep only files that a current product still points to. */
@@ -349,6 +362,7 @@ export function createGhostMapsWatcher({
     checkNow,
     catalog: publicCatalog,
     file,
+    open,
     subscribe,
     subscribers: () => listeners.size,
   };
@@ -405,23 +419,31 @@ export function ghostMapsProxy({ watcher = createGhostMapsWatcher() } = {}) {
       return json(res, 200, watcher.catalog());
     }
     if (url.pathname === '/events') return events(req, res);
+    let handle;
     try {
       if (!watcher.catalog().commit) await first;
-      const found = await watcher.file(match[1]);
+      const found = await watcher.open(match[1]);
       if (!found) return json(res, 404, { error: 'unknown_product' });
+      handle = found.handle;
+      const { size } = await handle.stat();
       const pinned = url.searchParams.get('v') === found.product.version;
       res.writeHead(200, {
         'Content-Type': 'application/vnd.google-earth.kmz',
-        'Content-Length': found.bytes.length,
+        'Content-Length': size,
         'X-GhostMaps-Version': found.product.version,
         // A versioned URL names one immutable blob.
         'Cache-Control': pinned
           ? 'private, max-age=31536000, immutable'
           : 'no-store',
       });
-      return res.end(found.bytes);
+      // Streamed: a file is up to 50 MB, and each slow reader of a buffered
+      // answer would hold its own copy in memory.
+      await pipeline(handle.createReadStream({ autoClose: false }), res);
     } catch {
+      if (res.headersSent) return void res.destroy();
       return json(res, 502, { error: 'ghostmaps_unavailable' });
+    } finally {
+      await handle?.close().catch(() => {});
     }
   }
 

@@ -12,6 +12,10 @@ pinokio/.installed
 .gev-cache
 .gev-logs
 qa-artifacts
+.runtime
+.cache
+.claude
+.playwright-mcp
 qa-shots
 screenshots
 output

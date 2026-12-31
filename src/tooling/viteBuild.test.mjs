@@ -40,6 +40,11 @@ test('explicit build inputs preserve browser-only defines, plugin order and loop
   assert.ok(config.server.fs.deny.includes('**/ENVIRONMENT'));
   assert.ok(config.server.fs.deny.includes('.env.*'));
   assert.ok(config.server.fs.deny.includes('**/.gev-logs/**'));
+  for (const folder of ['.runtime', '.claude', '.playwright-mcp'])
+    assert.ok(
+      config.server.fs.deny.some((glob) => glob.endsWith(`/${folder}/**`)),
+      folder,
+    );
   assert.ok(config.server.fs.deny.includes('**/.gev-cache/**'));
   const root = fileURLToPath(new URL('../../', import.meta.url))
     .replace(/\\/g, '/')
@@ -151,7 +156,7 @@ test('build helper does not discover environment values or construct local provi
 test('root config keeps the standalone provider order', () => {
   const config = standaloneConfig({ mode: 'test' }, { nominatimStorageDir });
   const standaloneProviders = config.plugins
-    .slice(4, -8)
+    .slice(5, -8)
     .map((plugin) => plugin.name);
   assert.equal(
     standaloneProviders.filter((name) => name === 'gemini-live-proxy').length,
@@ -167,6 +172,8 @@ test('root config keeps the standalone provider order', () => {
       .localProviderPlugins({ nominatimStorageDir })
       .map((plugin) => plugin.name),
   );
+  // Before every provider, so it wraps the routes they mount.
+  assert.equal(config.plugins.at(4).name, 'request-guard');
   assert.equal(config.plugins.at(-9).name, 'gev-key-setup');
   // Token fallback follows real providers and local MCP before the API 404.
   assert.equal(config.plugins.at(-8).name, 'local-mcp');

@@ -1,5 +1,6 @@
 import { readResponseTextCapped } from './common/http.js';
 import { readWindBody as readBytesCapped } from '../../src/sources/windBody.js';
+import { firstXmlBlock } from '../../src/sources/xmlBlocks.js';
 
 const BASE = 'https://nowcoast.noaa.gov/geoserver/observations/';
 const HOUR = 3600_000;
@@ -91,7 +92,7 @@ export function parseWeatherCapabilities(xml, product, nowMs = Date.now()) {
   const stack = [];
   let leaf = null;
   let tags = 0;
-  for (const match of xml.matchAll(/<\/?(?:[\w.-]+:)?Layer\b[^>]*>/g)) {
+  for (const match of xml.matchAll(/<\/?(?:[\w.-]+:)?Layer\b[^<>]*>/g)) {
     if (++tags > 2048) throw failure('invalid_weather_metadata');
     if (!match[0].startsWith('</')) {
       if (stack.length) stack.at(-1).nested = true;
@@ -113,9 +114,11 @@ export function parseWeatherCapabilities(xml, product, nowMs = Date.now()) {
     }
   }
   if (stack.length || !leaf) throw failure('invalid_weather_metadata');
-  const box = leaf.match(
-    /<(?:[\w.-]+:)?EX_GeographicBoundingBox\s*>([\s\S]*?)<\/(?:[\w.-]+:)?EX_GeographicBoundingBox>/,
-  )?.[1];
+  const box = firstXmlBlock(
+    leaf,
+    /<(?:[\w.-]+:)?EX_GeographicBoundingBox\s*>/g,
+    /<\/(?:[\w.-]+:)?EX_GeographicBoundingBox>/g,
+  );
   const bounds = {};
   for (const [key, tag] of Object.entries({
     west: 'westBoundLongitude',

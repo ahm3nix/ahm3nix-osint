@@ -8,6 +8,7 @@ import {
   prioritizeSources,
 } from './normalize.js';
 import { readResponseTextCapped } from '../common/http.js';
+import { xmlBlocks } from '../../../src/sources/xmlBlocks.js';
 
 /** Freeway Bureau (MOTC) CCTV static table in the national MOTC 2.0 XML
  * standard, published keyless and refreshed daily (~1,800 cameras). */
@@ -109,10 +110,11 @@ function tag(block, name) {
  */
 export function parseTaiwanCctvXml(xml) {
   const rows = [];
-  const blockRe = /<CCTV>([\s\S]*?)<\/CCTV>/g;
-  let match;
-  while ((match = blockRe.exec(String(xml || ''))) !== null) {
-    const block = match[1];
+  for (const { body: block } of xmlBlocks(
+    String(xml || ''),
+    /<CCTV>/g,
+    /<\/CCTV>/g,
+  )) {
     rows.push({
       cctvId: tag(block, 'CCTVID'),
       streamUrl: tag(block, 'VideoStreamURL'),
